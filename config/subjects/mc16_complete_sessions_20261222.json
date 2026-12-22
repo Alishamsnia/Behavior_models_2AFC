@@ -1,0 +1,163 @@
+{
+  "mouse_id": "MC16",
+  "cohort_version": "complete_sessions_20261222",
+  "source_workbook": "glmhmm_session_info_sessions.xlsx",
+  "raw_data_root": "/home/ihsan/Desktop/data/Georgia_Tech/2AFC/Data/Behavior/MC16_SChR",
+  "selection_rule": "Listed double-block sessions with total trials > 200, DidNotChoose / total trials <= 0.10, and DidNotChoose / final 50 trials < 0.40. Both opto and non-opto sessions eligible. Legacy discrete protocols require exactly five short and five long rounded ISI levels; newer continuous-ISI protocols and MC16/MC17 use the existing bypass.",
+  "chronological_order": "Ascending recording date and time (YYYYMMDD_HHMMSS in session_id)",
+  "source_session_count": 84,
+  "listed_session_count": 78,
+  "included_session_count": 78,
+  "opto_session_count": 78,
+  "session_ids": [
+    "MC16_block_single_interval_discrimination_V_1_20260621_082032",
+    "MC16_block_single_interval_discrimination_V_1_20260622_065443",
+    "MC16_block_single_interval_discrimination_V_1_20260625_081653",
+    "MC16_block_single_interval_discrimination_202606_20260702_221033",
+    "MC16_block_single_interval_discrimination_202606_20260704_195044",
+    "MC16_block_single_interval_discrimination_202606_20260705_152518",
+    "MC16_block_single_interval_discrimination_202606_20260709_213046",
+    "MC16_block_single_interval_discrimination_202606_20260710_225920",
+    "MC16_block_single_interval_discrimination_202606_20260713_055959",
+    "MC16_block_single_interval_discrimination_202606_20260718_110540",
+    "MC16_block_single_interval_discrimination_202606_20260719_141245",
+    "MC16_block_single_interval_discrimination_202606_20260720_072459",
+    "MC16_block_single_interval_discrimination_202606_20260722_142025",
+    "MC16_block_single_interval_discrimination_202606_20260722_191613",
+    "MC16_block_single_interval_discrimination_202606_20260725_192713",
+    "MC16_block_single_interval_discrimination_202606_20260726_145559",
+    "MC16_block_single_interval_discrimination_202606_20260727_081613",
+    "MC16_block_single_interval_discrimination_202606_20260728_192436",
+    "MC16_block_single_interval_discrimination_202606_20260807_021432",
+    "MC16_block_single_interval_discrimination_202606_20260808_140758",
+    "MC16_block_single_interval_discrimination_202606_20260809_224514",
+    "MC16_block_single_interval_discrimination_202606_20260814_095013",
+    "MC16_block_single_interval_discrimination_202606_20260815_225050",
+    "MC16_block_single_interval_discrimination_202606_20260816_181915",
+    "MC16_block_single_interval_discrimination_202606_20260820_002201",
+    "MC16_block_single_interval_discrimination_202606_20260821_005443",
+    "MC16_block_single_interval_discrimination_202606_20260822_053435",
+    "MC16_block_single_interval_discrimination_202606_20260823_080520",
+    "MC16_block_single_interval_discrimination_202606_20260825_170925",
+    "MC16_block_single_interval_discrimination_202606_20260826_210849",
+    "MC16_block_single_interval_discrimination_202606_20260828_224400",
+    "MC16_block_single_interval_discrimination_202606_20260830_025329",
+    "MC16_block_single_interval_discrimination_202606_20260831_073835",
+    "MC16_block_single_interval_discrimination_202606_20260921_045149",
+    "MC16_block_single_interval_discrimination_202606_20260921_182209",
+    "MC16_block_single_interval_discrimination_202606_20260923_185227",
+    "MC16_block_single_interval_discrimination_202606_20260924_152259",
+    "MC16_block_single_interval_discrimination_202606_20260925_151905",
+    "MC16_block_single_interval_discrimination_202606_20260928_174026",
+    "MC16_block_single_interval_discrimination_202606_20261001_154832",
+    "MC16_block_single_interval_discrimination_202606_20261005_192236",
+    "MC16_block_single_interval_discrimination_202606_20261006_183338",
+    "MC16_block_single_interval_discrimination_202606_20261007_133214",
+    "MC16_block_single_interval_discrimination_202606_20261008_132250",
+    "MC16_block_single_interval_discrimination_202606_20261009_142920",
+    "MC16_block_single_interval_discrimination_202606_20261012_140225",
+    "MC16_block_single_interval_discrimination_202606_20261013_094509",
+    "MC16_block_single_interval_discrimination_202606_20261014_133816",
+    "MC16_block_single_interval_discrimination_202606_20261015_133419",
+    "MC16_block_single_interval_discrimination_202606_20261016_131104",
+    "MC16_block_single_interval_discrimination_202606_20261017_230346",
+    "MC16_block_single_interval_discrimination_202606_20261019_140442",
+    "MC16_block_single_interval_discrimination_202606_20261019_203446",
+    "MC16_block_single_interval_discrimination_202606_20261020_140254",
+    "MC16_block_single_interval_discrimination_202606_20261021_162337",
+    "MC16_block_single_interval_discrimination_202606_20261022_132101",
+    "MC16_block_single_interval_discrimination_202606_20261025_214852",
+    "MC16_block_single_interval_discrimination_202606_20261026_151835",
+    "MC16_block_single_interval_discrimination_202606_20261027_145802",
+    "MC16_block_single_interval_discrimination_202606_20261028_182404",
+    "MC16_block_single_interval_discrimination_202606_20261029_140837",
+    "MC16_block_single_interval_discrimination_202606_20261030_105512",
+    "MC16_block_single_interval_discrimination_202606_20261102_145209",
+    "MC16_block_single_interval_discrimination_202606_20261103_135321",
+    "MC16_block_single_interval_discrimination_202606_20261104_140910",
+    "MC16_block_single_interval_discrimination_202606_20261105_133336",
+    "MC16_block_single_interval_discrimination_202606_20261106_160617",
+    "MC16_block_single_interval_discrimination_202606_20261107_154658",
+    "MC16_block_single_interval_discrimination_202606_20261109_144914",
+    "MC16_block_single_interval_discrimination_202606_20261110_143114",
+    "MC16_block_single_interval_discrimination_202606_20261111_155331",
+    "MC16_block_single_interval_discrimination_202606_20261113_165549",
+    "MC16_block_single_interval_discrimination_202606_20261114_164159",
+    "MC16_block_single_interval_discrimination_202606_20261116_112901",
+    "MC16_block_single_interval_discrimination_202606_20261117_153749",
+    "MC16_block_single_interval_discrimination_202606_20261118_142254",
+    "MC16_block_single_interval_discrimination_202606_20261119_131911",
+    "MC16_block_single_interval_discrimination_202606_20261120_140951"
+  ],
+  "excluded_session_count": 6,
+  "excluded_sessions": [
+    {
+      "session_id": "MC16_block_single_interval_discrimination_202606_20260712_111450",
+      "total_trials": 102,
+      "no_choice_count": 0,
+      "last_50_no_choice_count": 0,
+      "short_isi_levels": null,
+      "long_isi_levels": null,
+      "exclusion_reasons": [
+        "200 trials or fewer"
+      ]
+    },
+    {
+      "session_id": "MC16_block_single_interval_discrimination_202606_20260810_072058",
+      "total_trials": 198,
+      "no_choice_count": 0,
+      "last_50_no_choice_count": 0,
+      "short_isi_levels": null,
+      "long_isi_levels": null,
+      "exclusion_reasons": [
+        "200 trials or fewer"
+      ]
+    },
+    {
+      "session_id": "MC16_block_single_interval_discrimination_202606_20260918_201553",
+      "total_trials": 200,
+      "no_choice_count": 0,
+      "last_50_no_choice_count": 0,
+      "short_isi_levels": null,
+      "long_isi_levels": null,
+      "exclusion_reasons": [
+        "200 trials or fewer"
+      ]
+    },
+    {
+      "session_id": "MC16_block_single_interval_discrimination_202606_20261002_220533",
+      "total_trials": 80,
+      "no_choice_count": 0,
+      "last_50_no_choice_count": 0,
+      "short_isi_levels": null,
+      "long_isi_levels": null,
+      "exclusion_reasons": [
+        "200 trials or fewer"
+      ]
+    },
+    {
+      "session_id": "MC16_block_single_interval_discrimination_202606_20261004_120247",
+      "total_trials": 191,
+      "no_choice_count": 0,
+      "last_50_no_choice_count": 0,
+      "short_isi_levels": null,
+      "long_isi_levels": null,
+      "exclusion_reasons": [
+        "200 trials or fewer"
+      ]
+    },
+    {
+      "session_id": "MC16_block_single_interval_discrimination_202606_20261010_141916",
+      "total_trials": 198,
+      "no_choice_count": 0,
+      "last_50_no_choice_count": 0,
+      "short_isi_levels": null,
+      "long_isi_levels": null,
+      "exclusion_reasons": [
+        "200 trials or fewer"
+      ]
+    }
+  ],
+  "excluded_by_legacy_preparation": [],
+  "block_structure_rule": "Initial neutral block followed by alternating short and long blocks without further neutral blocks. Complete biased blocks must match configured nominal length within the configured margin; the final censored block is exempt. Recorded short and long ISI ranges must not overlap."
+}

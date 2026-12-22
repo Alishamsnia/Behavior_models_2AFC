@@ -1,0 +1,124 @@
+{
+  "mouse_id": "MC15",
+  "cohort_version": "complete_sessions_20261222",
+  "source_workbook": "glmhmm_session_info_sessions.xlsx",
+  "raw_data_root": "/home/ihsan/Desktop/data/Georgia_Tech/2AFC/Data/Behavior/MC15",
+  "selection_rule": "Listed double-block sessions with total trials > 200, DidNotChoose / total trials <= 0.10, and DidNotChoose / final 50 trials < 0.40. Both opto and non-opto sessions eligible. Legacy discrete protocols require exactly five short and five long rounded ISI levels; newer continuous-ISI protocols and MC16/MC17 use the existing bypass.",
+  "chronological_order": "Ascending recording date and time (YYYYMMDD_HHMMSS in session_id)",
+  "source_session_count": 28,
+  "listed_session_count": 21,
+  "included_session_count": 21,
+  "opto_session_count": 10,
+  "session_ids": [
+    "MC15_LChR2_block_single_interval_discrimination_V_1_20260423_113401",
+    "MC15_LChR2_block_single_interval_discrimination_V_1_20260424_155801",
+    "MC15_LChR2_block_single_interval_discrimination_V_1_20260430_130601",
+    "MC15_block_single_interval_discrimination_202606_20260918_163608",
+    "MC15_block_single_interval_discrimination_202606_20260922_141934",
+    "MC15_block_single_interval_discrimination_202606_20260924_123936",
+    "MC15_block_single_interval_discrimination_202606_20260925_155907",
+    "MC15_block_single_interval_discrimination_202606_20260928_151502",
+    "MC15_block_single_interval_discrimination_202606_20260929_150058",
+    "MC15_block_single_interval_discrimination_202606_20260930_154109",
+    "MC15_block_single_interval_discrimination_202606_20261001_134832",
+    "MC15_block_single_interval_discrimination_202606_20261002_143243",
+    "MC15_block_single_interval_discrimination_202606_20261007_164501",
+    "MC15_block_single_interval_discrimination_202606_20261008_163526",
+    "MC15_block_single_interval_discrimination_202606_20261009_105324",
+    "MC15_block_single_interval_discrimination_202606_20261012_150822",
+    "MC15_block_single_interval_discrimination_202606_20261014_173750",
+    "MC15_block_single_interval_discrimination_202606_20261102_135140",
+    "MC15_block_single_interval_discrimination_202606_20261105_145136",
+    "MC15_block_single_interval_discrimination_202606_20261106_171205",
+    "MC15_block_single_interval_discrimination_202606_20261107_164515"
+  ],
+  "excluded_session_count": 7,
+  "excluded_sessions": [
+    {
+      "session_id": "MC15_LChR2_block_single_interval_discrimination_V_1_20260427_181249",
+      "total_trials": 212,
+      "no_choice_count": 25,
+      "last_50_no_choice_count": 25,
+      "short_isi_levels": 5,
+      "long_isi_levels": 5,
+      "exclusion_reasons": [
+        "More than 10% no choice",
+        "At least 40% no choice in final 50 trials"
+      ]
+    },
+    {
+      "session_id": "MC15_LChR2_block_single_interval_discrimination_V_1_20260429_152202",
+      "total_trials": 232,
+      "no_choice_count": 31,
+      "last_50_no_choice_count": 31,
+      "short_isi_levels": 5,
+      "long_isi_levels": 5,
+      "exclusion_reasons": [
+        "More than 10% no choice",
+        "At least 40% no choice in final 50 trials"
+      ]
+    },
+    {
+      "session_id": "MC15_block_single_interval_discrimination_202606_20260917_174248",
+      "total_trials": 220,
+      "no_choice_count": 67,
+      "last_50_no_choice_count": 25,
+      "short_isi_levels": null,
+      "long_isi_levels": null,
+      "exclusion_reasons": [
+        "More than 10% no choice",
+        "At least 40% no choice in final 50 trials"
+      ]
+    },
+    {
+      "session_id": "MC15_block_single_interval_discrimination_202606_20260921_142639",
+      "total_trials": 302,
+      "no_choice_count": 41,
+      "last_50_no_choice_count": 10,
+      "short_isi_levels": null,
+      "long_isi_levels": null,
+      "exclusion_reasons": [
+        "More than 10% no choice"
+      ]
+    },
+    {
+      "session_id": "MC15_block_single_interval_discrimination_202606_20261005_170357",
+      "total_trials": 217,
+      "no_choice_count": 33,
+      "last_50_no_choice_count": 0,
+      "short_isi_levels": null,
+      "long_isi_levels": null,
+      "exclusion_reasons": [
+        "More than 10% no choice"
+      ]
+    },
+    {
+      "session_id": "MC15_block_single_interval_discrimination_202606_20261013_125548",
+      "total_trials": 333,
+      "no_choice_count": 5,
+      "last_50_no_choice_count": 0,
+      "short_isi_levels": null,
+      "long_isi_levels": null,
+      "exclusion_reasons": [
+        "Short/long alternation interrupted by neutral blocks"
+      ],
+      "block_sequence": "NSLNLSNLS",
+      "min_complete_biased_block": 28,
+      "max_complete_biased_block": 33
+    },
+    {
+      "session_id": "MC15_block_single_interval_discrimination_202606_20261104_154218",
+      "total_trials": 234,
+      "no_choice_count": 53,
+      "last_50_no_choice_count": 39,
+      "short_isi_levels": null,
+      "long_isi_levels": null,
+      "exclusion_reasons": [
+        "More than 10% no choice",
+        "At least 40% no choice in final 50 trials"
+      ]
+    }
+  ],
+  "excluded_by_legacy_preparation": [],
+  "block_structure_rule": "Initial neutral block followed by alternating short and long blocks without further neutral blocks. Complete biased blocks must match configured nominal length within the configured margin; the final censored block is exempt. Recorded short and long ISI ranges must not overlap."
+}
