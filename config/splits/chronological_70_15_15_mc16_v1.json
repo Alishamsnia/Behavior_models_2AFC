@@ -1,0 +1,28 @@
+{
+  "split_version": "chronological_70_15_15_mc16_v1",
+  "policy": "chronological_per_mouse_largest_remainder",
+  "proportions": {
+    "train": 0.7,
+    "validation": 0.15,
+    "test": 0.15
+  },
+  "tie_priority": [
+    "test",
+    "validation",
+    "train"
+  ],
+  "assignment_file": "chronological_70_15_15_mc16_v1.csv",
+  "assignment_sha256": "4453df525b6c59ff91cf66c8efaf682bf76d95fcaf96cd4f2c4d18f2de01a399",
+  "source": "78 listed MC16 sessions; legacy 5+5 ISI filter bypassed; opto trials kept",
+  "source_session_manifest": "../subjects/mc16_model_v24_commented_sessions.json",
+  "excluded_before_split": [],
+  "counts_by_mouse": {
+    "MC16": {
+      "total": 78,
+      "train": 54,
+      "validation": 12,
+      "test": 12
+    }
+  },
+  "locked_test_evaluated": false
+}

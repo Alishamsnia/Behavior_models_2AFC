@@ -1,0 +1,7 @@
+{
+  "model_id": "M5_joint_dynamic_wslsHist_action_hist_no_long_lapse",
+  "schema_version": "m5_joint_no_lapse_v1",
+  "lapse_mode": "no_long",
+  "base_registry": "m5_joint_dynamic_wslsHist_action_hist_v1_yh24lg.json",
+  "description": "YH24LG: full M5 joint model, free kappa, long-category lapse removed (p = q on long trials). Donors, settings and budgets from base_registry."
+}

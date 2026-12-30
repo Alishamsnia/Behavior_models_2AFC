@@ -1,0 +1,7 @@
+{
+  "extends": "pure_wsls_v1.json",
+  "source_m0_registry": {
+    "file": "config/m0_sensory_v1_mc17.json",
+    "sha256": "c85123d08687ee16abcf5e657026b42017636246cfefc4090fa26513d047a782"
+  }
+}

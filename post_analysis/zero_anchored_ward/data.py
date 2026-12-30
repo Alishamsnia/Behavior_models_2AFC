@@ -2,6 +2,7 @@
 from io import BytesIO
 import ast
 import hashlib
+import json
 import re
 from pathlib import Path
 
@@ -15,6 +16,7 @@ REPO = Path(__file__).resolve().parents[2]
 BASE = REPO / 'results_post_analysis/expanded_model_comparison'
 RAW_ROOT = REPO.parents[1] / 'Behavior/New_version'
 SUBJECTS = ('MC06', 'MC07', 'MC08')
+WINDOW_COUNTS = {'MC06': 32, 'MC07': 30, 'MC08': 30, 'YH24LG': 36}
 IDS = ['subject', 'window_id', 'test_rank', 'session_id']
 IDENTITY = ['session_id', 'trial_index', 'source_trial_index', 'chronological_rank', 'split_role',
             'choice_long', 'category_long', 'duration_s', 'true_block', 'warm_up', 'model_evaluated']
@@ -68,21 +70,77 @@ def assert_paired(reference, candidate, context=''):
         raise ValueError(f'Unpaired model trials: {context}') from exc
 
 
-def collect():
+def yh24lg_tables(paths, sources):
+    """Build the original four models' metrics and annotations from saved fits."""
+    metrics, parameters = [], []
+    schedule_path = REPO / 'config/subjects/yh24lg_user_selected_sessions.json'
+    payload = schedule_path.read_bytes()
+    schedule = json.loads(payload)
+    session_ids = schedule['session_ids']
+    if schedule['mouse_id'] != 'YH24LG' or len(set(session_ids)) != 48 or len(session_ids) != 48:
+        raise ValueError(f'Unexpected YH24LG schedule: {schedule_path}')
+    sources[str(schedule_path.resolve())] = hashlib.sha256(payload).hexdigest()
+    for model, windows in paths.items():
+        spec = MODEL_BY_ID[model]
+        for wid, predictions in windows.items():
+            folder = predictions.parent
+            manifest_path = folder / 'window_manifest.json'
+            manifest = json.loads(manifest_path.read_text())
+            expected = dict(status='complete', window_id=wid, mouse_id='YH24LG',
+                            workflow='full_session_matched',
+                            training_session_ids=session_ids[wid-1:wid+8],
+                            validation_session_ids=session_ids[wid+8:wid+11],
+                            test_session_id=session_ids[wid+11],
+                            training_ranks=list(range(wid,wid+9)),
+                            validation_ranks=list(range(wid+9,wid+12)), test_rank=wid+12)
+            for name, value in expected.items():
+                if manifest.get(name) != value:
+                    raise ValueError(f'Unexpected {name} in {manifest_path}')
+            metrics_path = folder / 'split_and_session_metrics.csv'
+            table = pd.read_csv(metrics_path)
+            forced = manifest.get('forced_best_training_nll') is True
+            fit_path = folder / ('fit_result.json' if forced else 'starts/multistart_summary.json')
+            if not fit_path.is_file():
+                fit_path = folder / 'fit_result.json'
+            fit = json.loads(fit_path.read_text())
+            winners = [run for run in fit.get('runs', [])
+                       if fit.get('winner_start_id') is not None and run.get('start_id') == fit['winner_start_id']]
+            if (len(winners) != 1 or fit['winner_start_id'] != manifest.get('winner_start_id')
+                    or (forced and fit['winner_start_id'] != manifest.get('forced_winner_start_id'))
+                    or (not forced and winners[0].get('converged') is not True)):
+                raise ValueError(f'No matching saved winner: {fit_path}')
+            metrics.append(table.assign(model_id=model, window_id=wid, forced_fit=forced,
+                                        winner_start_id=fit['winner_start_id'], selection_status=manifest.get('selection_status')))
+            values = winners[0]['best_constrained_parameters']
+            np.testing.assert_allclose(values, manifest['winner_best_constrained_parameters'],
+                                       rtol=0, atol=1e-12, err_msg=str(manifest_path))
+            parameters.extend(dict(model_id=model, window_id=wid, param_name=name, param_value=value)
+                              for name, value in zip(spec.parameter_names, values, strict=True))
+            sources.update({str(p.resolve()): sha(p) for p in (manifest_path, metrics_path, fit_path)})
+    return pd.concat(metrics, ignore_index=True), pd.DataFrame(parameters), session_ids
+
+
+def collect(subjects=SUBJECTS):
     rows, trials, audits, baseline, sources = [], [], [], [], {}
-    for subject in SUBJECTS:
-        folder = BASE / subject / 'tables'
-        metrics_path, params_path = folder/'sliding_window_metrics.csv', folder/'extended_parameters.csv'
-        met, params = pd.read_csv(metrics_path), pd.read_csv(params_path)
-        sources.update({str(p.resolve()): sha(p) for p in (metrics_path, params_path)})
+    for subject in subjects:
+        paths = {m: prediction_paths(m, subject) for m in MODELS}
+        expected = set(range(1, WINDOW_COUNTS[subject]+1))
+        for model, windows in paths.items():
+            if set(windows) != expected:
+                raise ValueError(f'{subject}/{model}: missing windows {sorted(expected - windows.keys())}; extra {sorted(windows.keys() - expected)}')
+        if subject == 'YH24LG':
+            met, params, session_ids = yh24lg_tables(paths, sources)
+            annotations = [MODEL_BY_ID[m] for m in MODELS]
+        else:
+            folder = BASE / subject / 'tables'
+            metrics_path, params_path = folder/'sliding_window_metrics.csv', folder/'extended_parameters.csv'
+            met, params = pd.read_csv(metrics_path), pd.read_csv(params_path)
+            sources.update({str(p.resolve()): sha(p) for p in (metrics_path, params_path)})
+            annotations = MODEL_SPECS
         met = met[met.session_id.eq('ALL_SESSIONS')]
         if met.duplicated(['model_id', 'window_id', 'split_role']).any() or params.duplicated(
                 ['model_id', 'window_id', 'param_name']).any():
             raise ValueError(f'Duplicate upstream records: {subject}')
-        paths = {m: prediction_paths(m, subject) for m in MODELS}
-        expected = set(paths[MODELS[0]])
-        if any(set(p) != expected for p in paths.values()):
-            raise ValueError(f'Model window populations differ: {subject}')
         for wid in sorted(expected):
             reference = None
             record = dict(subject=subject, window_id=wid)
@@ -90,7 +148,7 @@ def collect():
                 path = paths[model][wid]
                 payload = path.read_bytes()
                 sources[str(path.resolve())] = hashlib.sha256(payload).hexdigest()
-                t = pd.read_csv(BytesIO(payload), usecols=PRED_COLUMNS).sort_values(
+                t = pd.read_csv(BytesIO(payload), usecols=PRED_COLUMNS, float_precision='round_trip').sort_values(
                     ['chronological_rank', 'source_trial_index']).reset_index(drop=True)
                 t['model_evaluated'] = binary_flags(t.model_evaluated)
                 if t.duplicated(['session_id', 'trial_index']).any():
@@ -113,6 +171,13 @@ def collect():
                 if any(populations[a] & populations[b] for a, b in
                        [('train', 'validation'), ('train', 'test'), ('validation', 'test')]):
                     raise ValueError(f'Split leakage: {path}')
+                if subject == 'YH24LG':
+                    groups = {'train': range(wid,wid+9), 'validation': range(wid+9,wid+12), 'test': [wid+12]}
+                    for role, ranks in groups.items():
+                        observed = set(t.loc[t.split_role.eq(role), ['chronological_rank','session_id']]
+                                       .itertuples(index=False,name=None))
+                        if observed != {(rank,session_ids[rank-1]) for rank in ranks}:
+                            raise ValueError(f'Prediction schedule mismatch: {path}/{role}')
                 for split in ('train', 'validation', 'test'):
                     e = evaluated[evaluated.split_role.eq(split)]
                     match = met[met.model_id.eq(model) & met.window_id.eq(wid) & met.split_role.eq(split)]
@@ -122,8 +187,13 @@ def collect():
                     np.testing.assert_allclose(loss, match.mean_nll.iloc[0], atol=1e-10, rtol=1e-9)
                     if int(match.valid_trial_count.iloc[0]) != len(e):
                         raise ValueError(f'Evaluated count mismatch: {path}/{split}')
-                    audits.append(dict(subject=subject, window_id=wid, model=model, split=split,
-                                       n_trials=len(e), reconstructed_mean_nll=loss, matched=True))
+                    audit=dict(subject=subject, window_id=wid, model=model, split=split,
+                               n_trials=len(e), reconstructed_mean_nll=loss, matched=True)
+                    if subject == 'YH24LG':
+                        audit.update(forced_fit=bool(match.forced_fit.iloc[0]),
+                                     winner_start_id=int(match.winner_start_id.iloc[0]),
+                                     selection_status=match.selection_status.iloc[0])
+                    audits.append(audit)
                     record[f'{split}_nll__{model}'] = loss
                 if model == MODELS[0]:
                     test = t[t.split_role.eq('test')].copy()
@@ -137,7 +207,7 @@ def collect():
                                          test_n=len(te), test_p_long=te.choice_long.mean(), baseline_test_mean_nll=loss))
                     trials.append(test.assign(subject=subject, window_id=wid))
             # All registry parameters/performance are annotations only, not clustering coordinates.
-            for spec in MODEL_SPECS:
+            for spec in annotations:
                 mm = met[met.model_id.eq(spec.model_id) & met.window_id.eq(wid) & met.split_role.eq('test')]
                 if len(mm) != 1:
                     raise ValueError(f'Missing annotation metric: {subject}/{wid}/{spec.model_id}')
@@ -150,8 +220,9 @@ def collect():
             rows.append(record)
         print(f'Audited {subject}: {len(expected)} paired held-out sessions', flush=True)
     raw = pd.DataFrame(rows).sort_values(['subject', 'test_rank']).reset_index(drop=True)
-    if raw.duplicated(KEYS).any() or len(raw) != 92:
-        raise ValueError(f'Expected 92 unique mouse/session pairs, got {len(raw)}')
+    size = sum(WINDOW_COUNTS[subject] for subject in subjects)
+    if raw.duplicated(KEYS).any() or len(raw) != size:
+        raise ValueError(f'Expected {size} unique mouse/session pairs, got {len(raw)}')
     gains = np.column_stack([raw.constant_test_nll - raw.test_nll__m0_sensory] + [
         raw.test_nll__m0_sensory - raw['test_nll__'+m] for m in MODELS[1:]])
     if not np.isfinite(gains).all():
@@ -175,7 +246,7 @@ def has_negative_array(value):
 def raw_behavior(trials, raw_root=RAW_ROOT):
     """Join original raw rows by date and source index, verifying stimulus/context/outcome."""
     pieces, audit, sources = [], [], {}
-    columns = ['session_idx', 'session_date', 'trial_isi', 'trial_type', 'block_type', 'warm_up', 'outcome',
+    columns = ['session_idx', 'session_date', 'trial_isi', 'trial_type', 'block_type', 'warm_up', 'outcome', 'lick_side',
                'lick_reaction_time', 'all_lick_reaction_times', 'all_lick_start_times_from_choice', 'Contingency_idx']
     for subject, frame in trials.groupby('subject', sort=False):
         path = raw_root/f'{subject}_final_data.csv'
@@ -196,7 +267,8 @@ def raw_behavior(trials, raw_root=RAW_ROOT):
                          (t.warm_up, s.warm_up), (t.outcome, s.outcome)]:
                 if not np.array_equal(a, b):
                     raise ValueError(f'Raw stimulus/context/outcome mismatch: {sid}')
-            if not s.Contingency_idx.eq(2).all():
+            contingency = 1 if subject == 'YH24LG' else 2
+            if not s.Contingency_idx.eq(contingency).all():
                 raise ValueError(f'Unexpected cohort contingency: {sid}')
             t['negative_lick'] = s.all_lick_reaction_times.map(has_negative_array) | s.all_lick_start_times_from_choice.map(has_negative_array)
             t['latency_s'] = pd.to_numeric(s.lick_reaction_time, errors='coerce')
@@ -206,6 +278,8 @@ def raw_behavior(trials, raw_root=RAW_ROOT):
             t['choice_eligible'] = t.warm_up.eq(0) & t.model_evaluated & t.choice_long.isin([0, 1])
             t['is_rare'] = t.true_block.isin(['S', 'L']) & t.category_long.ne(t.true_block.map({'S':0, 'L':1}))
             valid = t.choice_eligible & t.correct.notna()
+            raw_choice = s.lick_side.eq('Right' if contingency == 1 else 'Left').astype(float).where(s.lick_side.isin(['Left','Right']))
+            np.testing.assert_array_equal(t.loc[t.choice_eligible, 'choice_long'], raw_choice.loc[t.choice_eligible], err_msg=sid)
             if not np.array_equal(t.loc[valid, 'correct'], t.loc[valid, 'choice_long'].eq(t.loc[valid, 'category_long']).astype(float)):
                 raise ValueError(f'Choice/outcome mismatch: {sid}')
             audit.append(dict(subject=subject, session_id=sid, n_trials=len(t), n_rt_retained=int(t.latency_eligible.sum()),

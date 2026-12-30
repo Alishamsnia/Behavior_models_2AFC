@@ -1,0 +1,92 @@
+{
+  "model_id": "Pure_static_block_length_v1",
+  "table_version": "pure_static_block_length_exact_m2_hmm_static_minus_sensory_v1",
+  "frozen": true,
+  "generation_policy": "reuse_each_M2_hmm_static_start_by_id_dropping_w_s0_kappa_unchanged",
+  "parameter_order": [
+    "ell_short",
+    "ell_long",
+    "ah",
+    "delta0"
+  ],
+  "lapse_max": 1.0,
+  "m2_source": {
+    "file": "config/initializations/m2_hmm_static_v1_starts.json",
+    "table_version": "m2_directional_lapse_kappa_exact_m1_plus_log4_v3",
+    "sha256": "d74cf9c0013c8dec9276f8c12ff58b06f4e47a8a1a58bc8ef0614ead0bac05af"
+  },
+  "starts": [
+    {
+      "start_id": 1,
+      "source_m2_start_id": 1,
+      "ell_short": 0.03,
+      "ell_long": 0.03,
+      "ah": -3.367295829986932,
+      "delta0": 1.3862943611198906,
+      "purpose": "Exact M2_hmm_static start 1 with the sensory w, s0, kappa removed (parent purpose: Exact M1 start 1 plus delta0=log(4))"
+    },
+    {
+      "start_id": 2,
+      "source_m2_start_id": 2,
+      "ell_short": 0.135,
+      "ell_long": 0.015,
+      "ah": -4.59511985013459,
+      "delta0": 1.3862943611198906,
+      "purpose": "Exact M2_hmm_static start 2 with the sensory w, s0, kappa removed (parent purpose: Exact M1 start 2 plus delta0=log(4))"
+    },
+    {
+      "start_id": 3,
+      "source_m2_start_id": 3,
+      "ell_short": 0.0105,
+      "ell_long": 0.0195,
+      "ah": -3.8918202981106265,
+      "delta0": 1.3862943611198906,
+      "purpose": "Exact M2_hmm_static start 3 with the sensory w, s0, kappa removed (parent purpose: Exact M1 start 3 plus delta0=log(4))"
+    },
+    {
+      "start_id": 4,
+      "source_m2_start_id": 4,
+      "ell_short": 0.224,
+      "ell_long": 0.056,
+      "ah": -2.9444389791664403,
+      "delta0": 1.3862943611198906,
+      "purpose": "Exact M2_hmm_static start 4 with the sensory w, s0, kappa removed (parent purpose: Exact M1 start 4 plus delta0=log(4))"
+    },
+    {
+      "start_id": 5,
+      "source_m2_start_id": 5,
+      "ell_short": 0.002,
+      "ell_long": 0.008,
+      "ah": -2.4423470353692043,
+      "delta0": 1.3862943611198906,
+      "purpose": "Exact M2_hmm_static start 5 with the sensory w, s0, kappa removed (parent purpose: Exact M1 start 5 plus delta0=log(4))"
+    },
+    {
+      "start_id": 6,
+      "source_m2_start_id": 6,
+      "ell_short": 0.13,
+      "ell_long": 0.07,
+      "ah": -1.9924301646902063,
+      "delta0": 1.3862943611198906,
+      "purpose": "Exact M2_hmm_static start 6 with the sensory w, s0, kappa removed (parent purpose: Exact M1 start 6 plus delta0=log(4))"
+    },
+    {
+      "start_id": 7,
+      "source_m2_start_id": 7,
+      "ell_short": 0.036,
+      "ell_long": 0.324,
+      "ah": -1.3862943611198906,
+      "delta0": 1.3862943611198906,
+      "purpose": "Exact M2_hmm_static start 7 with the sensory w, s0, kappa removed (parent purpose: Exact M1 start 7 plus delta0=log(4))"
+    },
+    {
+      "start_id": 8,
+      "source_m2_start_id": 8,
+      "ell_short": 0.098,
+      "ell_long": 0.002,
+      "ah": -0.6190392084062235,
+      "delta0": 1.3862943611198906,
+      "purpose": "Exact M2_hmm_static start 8 with the sensory w, s0, kappa removed (parent purpose: Exact M1 start 8 plus delta0=log(4))"
+    }
+  ]
+}

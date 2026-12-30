@@ -96,22 +96,29 @@ def run(raw,gains,labels,out):
     (out/'README.md').write_text('# Normalization sensitivity\n\nAll five variants use independently computed Euclidean Ward labels on the common nonzero-session population. The primary geometry is clamped gains / global sample SD followed by row L2. Alternatives remove column scaling, row normalization, or both; within-mouse signed Z is included only as a sensitivity comparison. Labels are local to each partition. ARI does not depend on cluster numbering. Cramer V quantifies descriptive mouse association. Distance shares use actual squared coordinate differences. Separation eta-squared is computed on original signed gains and is descriptive.\n')
 
 
-def historical(labels,path,out):
+def historical(labels,path,out,include_yh24lg=False):
     old=pd.read_csv(path);out.mkdir(parents=True,exist_ok=True);rows=[];tables=[]
     for k in sorted(set(old.K)&set(labels.K)):
         a=old[old.K.eq(k)][KEYS+['cluster_label']].rename(columns={'cluster_label':'old_cluster'})
         b=labels[labels.K.eq(k)][KEYS+['cluster_label']]
         t=a.merge(b,on=KEYS,how='outer',validate='one_to_one',indicator=True)
-        if not t._merge.eq('both').all():raise ValueError('Historical comparison session populations differ')
-        t=t[t.cluster_label.gt(0)]
+        unmatched=t.loc[t._merge.ne('both')]
+        if (not unmatched.empty and not include_yh24lg) or (include_yh24lg and not (
+                unmatched._merge.eq('right_only') & unmatched.subject.eq('YH24LG')).all()):
+            raise ValueError('Historical comparison session populations differ')
+        paired=t.loc[t._merge.eq('both')]
+        t=paired[paired.cluster_label.gt(0) & (paired.old_cluster.gt(0) if include_yh24lg else True)]
+        if t.empty:raise ValueError(f'No resolved sessions for historical comparison at K={k}')
         counts=pd.crosstab(t.old_cluster,t.cluster_label).reindex(index=range(1,k+1),columns=range(1,k+1),fill_value=0)
         ri,ci=linear_sum_assignment(-counts.to_numpy())
         rows.append(dict(K=k,ari_to_previous_rbf=adjusted_rand_score(t.old_cluster,t.cluster_label),n_sessions=len(t),
+                         n_cohort_only=len(unmatched),n_shared_unresolved=len(paired)-len(t),
                          best_matched_sessions=int(counts.to_numpy()[ri,ci].sum())))
         tables.append((k,counts))
     pd.DataFrame(rows).to_csv(out/'label_agreement_with_frozen.csv',index=False)
     fig,axes=p.shell('Previous four-feature RBF vs new zero-anchored Ward labels',1,len(tables),size=(6*len(tables),6),
-                     note='Both normalization and clustering change. Differences cannot be attributed to Ward alone; labels are not renumbered to match.')
+                     note=('Original three mice only; the new Ward hierarchy was fit with all four mice. ' if include_yh24lg else '')+
+                     'Both normalization and clustering change. Labels are not renumbered to match.')
     for ax,(k,t),r in zip(axes[0],tables,rows):
         p.matrix(ax,t,[f'Ward C{c}' for c in t.columns],[f'RBF C{c}' for c in t.index],f'K={k}: ARI={r["ari_to_previous_rbf"]:.2f}',0,None,'Blues','.0f')
     p.save(fig,out/'previous_rbf_vs_ward_counts')

@@ -1,0 +1,18 @@
+{
+  "model_id": "M0_sensory_v1_kappa_fixed_1",
+  "schema_version": "m0_kappa_fixed_1_overlay_v1",
+  "description": "M0_sensory_v1 with the internal decision-cost ratio kappa fixed at exactly 1 (4 free parameters: w, s0, ell_short, ell_long). Every other setting is inherited from the base M0 registry.",
+  "kappa_mode": "fixed_one",
+  "fixed_kappa": 1.0,
+  "base_registry": {
+    "file": "m0_sensory_v1_mc08.json",
+    "sha256": "7cdd9b3289ad90ccfbccc142b19f7b0c78d32766c3db2900055b6529ab23f7c6"
+  },
+  "initialization_table": {
+    "file": "config/initializations/m0_sensory_v1_kappa_fixed_1_starts.json",
+    "sha256": "d422981f80f294ee0a2d5a4415fdb99c8cc581a63681b27fb882847398dd7065",
+    "version": "m0_kappa_fixed_1_eight_starts_v1",
+    "count": 8,
+    "generation_policy": "m0_eight_starts_with_kappa_set_to_one"
+  }
+}

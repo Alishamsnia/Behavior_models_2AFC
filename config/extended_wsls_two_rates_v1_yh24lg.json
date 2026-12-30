@@ -1,0 +1,7 @@
+{
+  "extends": "extended_wsls_two_rates_v1.json",
+  "source_m0_registry": {
+    "file": "config/m0_sensory_v1_yh24lg.json",
+    "sha256": "d3fd59da29fbfeb5ec13bada9b86d4aada659e76859aa4128c2577585e1e51f8"
+  }
+}

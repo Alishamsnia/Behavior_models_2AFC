@@ -152,7 +152,13 @@ def run(tagged,labels,out):
                                 n_retained=int(keep.cluster_label.eq(c).sum()),
                                 n_sessions=len(estimates[estimates.cluster_label.eq(c)][KEYS].drop_duplicates())))
     pd.DataFrame(support).to_csv(tables/'support_summary.csv',index=False)
-    foot='Matched overlap cells within each session; fixed cell weights = minimum condition count. Lines average sessions within mouse, then available mice equally.\nMarkers identify mice; no confidence band is claimed across three animals. Histories never cross invalid trials or formal block boundaries.'
+    render(results,labels,out,n_trials=len(g))
+
+
+def render(results,labels,out,*,n_trials):
+    """Draw the follow-up figures from already calculated session estimates."""
+    out.mkdir(parents=True,exist_ok=True)
+    foot='Matched overlap cells within each session; fixed cell weights = minimum condition count. Lines average sessions within mouse, then available mice equally.\nMarkers identify mice; no confidence band is claimed across these animals. Histories never cross invalid trials or formal block boundaries.'
     with PdfPages(out/'hypothesis_followup_all_clusters.pdf') as pdf:
         # Preserve the eight requested figure purposes; show every new cluster in each.
         fig,ax=p.shell('After error: previous short vs previous long choices',1,3,size=(17,6),note='All Ward K=3 groups; physical current duration is held fixed.')
@@ -204,5 +210,5 @@ All source trials remain in place while constructing histories. An eligible targ
 
 Within each session/facet, retain only strata having every condition; cell weight is the minimum condition count normalized over shared cells. Formal-block influence sums provide conditional intervals only with adequate support. No trial-level independence assumption is used for these intervals. The figure lines show available-mouse means, with individual mouse markers. Same-session behavioral associations are descriptive.
 ''')
-    (out/'analysis_manifest.json').write_text(json.dumps(dict(K=3,n_trials=len(g),n_figures=8,all_clusters_in_each_comparison=True,
+    (out/'analysis_manifest.json').write_text(json.dumps(dict(K=3,n_trials=n_trials,n_figures=8,all_clusters_in_each_comparison=True,
                                                            cluster_sizes=labels.cluster_label.value_counts().to_dict()),indent=2)+'\n')

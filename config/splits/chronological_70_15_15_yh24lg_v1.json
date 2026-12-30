@@ -1,0 +1,28 @@
+{
+  "split_version": "chronological_70_15_15_yh24lg_v1",
+  "policy": "chronological_per_mouse_largest_remainder",
+  "proportions": {
+    "train": 0.7,
+    "validation": 0.15,
+    "test": 0.15
+  },
+  "tie_priority": [
+    "test",
+    "validation",
+    "train"
+  ],
+  "assignment_file": "chronological_70_15_15_yh24lg_v1.csv",
+  "assignment_sha256": "c9a398fc5ad3f0e2f7d17f8edd0db1d7f5fc20b5cdc62184de518d543212fbe0",
+  "source": "Exact 48 user-selected YH24LG sessions; all pass the legacy duration-level filter",
+  "source_session_manifest": "../subjects/yh24lg_user_selected_sessions.json",
+  "excluded_before_split": [],
+  "counts_by_mouse": {
+    "YH24LG": {
+      "total": 48,
+      "train": 34,
+      "validation": 7,
+      "test": 7
+    }
+  },
+  "locked_test_evaluated": false
+}

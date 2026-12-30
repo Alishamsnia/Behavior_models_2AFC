@@ -1,0 +1,7 @@
+{
+  "extends": "m2_dynamic_previous_wsls_bias_v1.json",
+  "source_m2_dynamic_block_length_registry": {
+    "file": "config/m2_dynamic_block_length_v1_yh24lg.json",
+    "sha256": "071b8a4038dd4ac66b99b6f595a82a0ddc34b9a85fb274d15f14e3ce08afd051"
+  }
+}

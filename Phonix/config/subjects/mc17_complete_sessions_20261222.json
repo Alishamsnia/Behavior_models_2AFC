@@ -1,0 +1,138 @@
+{
+  "mouse_id": "MC17",
+  "cohort_version": "complete_sessions_20261222",
+  "source_workbook": "glmhmm_session_info_sessions.xlsx",
+  "raw_data_root": "/home/ihsan/Desktop/data/Georgia_Tech/2AFC/Data/Behavior/MC17_SChR",
+  "selection_rule": "Listed double-block sessions with total trials > 200, DidNotChoose / total trials <= 0.10, and DidNotChoose / final 50 trials < 0.40. Both opto and non-opto sessions eligible. Legacy discrete protocols require exactly five short and five long rounded ISI levels; newer continuous-ISI protocols and MC16/MC17 use the existing bypass.",
+  "chronological_order": "Ascending recording date and time (YYYYMMDD_HHMMSS in session_id)",
+  "source_session_count": 37,
+  "listed_session_count": 29,
+  "included_session_count": 29,
+  "opto_session_count": 27,
+  "session_ids": [
+    "MC17_block_single_interval_discrimination_202606_20260702_230953",
+    "MC17_block_single_interval_discrimination_202606_20260704_204048",
+    "MC17_block_single_interval_discrimination_202606_20260705_162121",
+    "MC17_block_single_interval_discrimination_202606_20260709_222245",
+    "MC17_block_single_interval_discrimination_202606_20260712_120406",
+    "MC17_block_single_interval_discrimination_202606_20260719_145845",
+    "MC17_block_single_interval_discrimination_202606_20260720_080545",
+    "MC17_block_single_interval_discrimination_202606_20260722_151441",
+    "MC17_block_single_interval_discrimination_202606_20260725_202123",
+    "MC17_block_single_interval_discrimination_202606_20260727_073309",
+    "MC17_block_single_interval_discrimination_202606_20260728_235750",
+    "MC17_block_single_interval_discrimination_202606_20260807_030540",
+    "MC17_block_single_interval_discrimination_202606_20260808_152540",
+    "MC17_block_single_interval_discrimination_202606_20260809_233554",
+    "MC17_block_single_interval_discrimination_202606_20260810_075653",
+    "MC17_block_single_interval_discrimination_202606_20260814_104610",
+    "MC17_block_single_interval_discrimination_202606_20260815_233509",
+    "MC17_block_single_interval_discrimination_202606_20260816_191406",
+    "MC17_block_single_interval_discrimination_202606_20260820_013136",
+    "MC17_block_single_interval_discrimination_202606_20260821_013732",
+    "MC17_block_single_interval_discrimination_202606_20260823_084141",
+    "MC17_block_single_interval_discrimination_202606_20261020_150841",
+    "MC17_block_single_interval_discrimination_202606_20261021_152429",
+    "MC17_block_single_interval_discrimination_202606_20261023_173516",
+    "MC17_block_single_interval_discrimination_202606_20261025_231227",
+    "MC17_block_single_interval_discrimination_202606_20261027_160102",
+    "MC17_block_single_interval_discrimination_202606_20261028_172225",
+    "MC17_block_single_interval_discrimination_202606_20261029_145838",
+    "MC17_block_single_interval_discrimination_202606_20261030_120147"
+  ],
+  "excluded_session_count": 8,
+  "excluded_sessions": [
+    {
+      "session_id": "MC17_block_single_interval_discrimination_202606_20260627_193421",
+      "total_trials": 173,
+      "no_choice_count": 0,
+      "last_50_no_choice_count": 0,
+      "short_isi_levels": null,
+      "long_isi_levels": null,
+      "exclusion_reasons": [
+        "200 trials or fewer"
+      ]
+    },
+    {
+      "session_id": "MC17_block_single_interval_discrimination_202606_20260629_070020",
+      "total_trials": 287,
+      "no_choice_count": 25,
+      "last_50_no_choice_count": 25,
+      "short_isi_levels": null,
+      "long_isi_levels": null,
+      "exclusion_reasons": [
+        "At least 40% no choice in final 50 trials"
+      ]
+    },
+    {
+      "session_id": "MC17_block_single_interval_discrimination_202606_20260710_234613",
+      "total_trials": 186,
+      "no_choice_count": 0,
+      "last_50_no_choice_count": 0,
+      "short_isi_levels": null,
+      "long_isi_levels": null,
+      "exclusion_reasons": [
+        "200 trials or fewer"
+      ]
+    },
+    {
+      "session_id": "MC17_block_single_interval_discrimination_202606_20260713_064431",
+      "total_trials": 135,
+      "no_choice_count": 0,
+      "last_50_no_choice_count": 0,
+      "short_isi_levels": null,
+      "long_isi_levels": null,
+      "exclusion_reasons": [
+        "200 trials or fewer"
+      ]
+    },
+    {
+      "session_id": "MC17_block_single_interval_discrimination_202606_20260722_200649",
+      "total_trials": 165,
+      "no_choice_count": 0,
+      "last_50_no_choice_count": 0,
+      "short_isi_levels": null,
+      "long_isi_levels": null,
+      "exclusion_reasons": [
+        "200 trials or fewer"
+      ]
+    },
+    {
+      "session_id": "MC17_block_single_interval_discrimination_202606_20260822_061409",
+      "total_trials": 84,
+      "no_choice_count": 9,
+      "last_50_no_choice_count": 9,
+      "short_isi_levels": null,
+      "long_isi_levels": null,
+      "exclusion_reasons": [
+        "200 trials or fewer",
+        "More than 10% no choice"
+      ]
+    },
+    {
+      "session_id": "MC17_block_single_interval_discrimination_202606_20261022_150156",
+      "total_trials": 541,
+      "no_choice_count": 39,
+      "last_50_no_choice_count": 28,
+      "short_isi_levels": null,
+      "long_isi_levels": null,
+      "exclusion_reasons": [
+        "At least 40% no choice in final 50 trials"
+      ]
+    },
+    {
+      "session_id": "MC17_block_single_interval_discrimination_202606_20261026_142935",
+      "total_trials": 248,
+      "no_choice_count": 29,
+      "last_50_no_choice_count": 22,
+      "short_isi_levels": null,
+      "long_isi_levels": null,
+      "exclusion_reasons": [
+        "More than 10% no choice",
+        "At least 40% no choice in final 50 trials"
+      ]
+    }
+  ],
+  "excluded_by_legacy_preparation": [],
+  "block_structure_rule": "Initial neutral block followed by alternating short and long blocks without further neutral blocks. Complete biased blocks must match configured nominal length within the configured margin; the final censored block is exempt. Recorded short and long ISI ranges must not overlap."
+}

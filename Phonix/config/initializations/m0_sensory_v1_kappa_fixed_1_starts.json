@@ -1,0 +1,94 @@
+{
+  "model_id": "M0_sensory_v1_kappa_fixed_1",
+  "table_version": "m0_kappa_fixed_1_eight_starts_v1",
+  "frozen": true,
+  "frozen_before_validation_comparisons": true,
+  "generation_policy": "m0_eight_starts_with_kappa_set_to_one",
+  "parameter_order": [
+    "w",
+    "s0",
+    "ell_short",
+    "ell_long",
+    "kappa"
+  ],
+  "duration_unit": "seconds",
+  "lapse_max": 1.0,
+  "derived_from": {
+    "file": "config/initializations/m0_sensory_v1_starts_ell100.json",
+    "sha256": "72cfa67383c52e261adab9d20feb441b31e4367ff3746a7de132c69e4b385480"
+  },
+  "starts": [
+    {
+      "start_id": 1,
+      "w": 0.0271,
+      "s0": 0.555,
+      "ell_short": 0.03,
+      "ell_long": 0.03,
+      "kappa": 1.0,
+      "purpose": "Symmetric reference lapse (M0 start 1; kappa 1 -> fixed 1)"
+    },
+    {
+      "start_id": 2,
+      "w": 0.005,
+      "s0": 0.7,
+      "ell_short": 0.135,
+      "ell_long": 0.015,
+      "kappa": 1.0,
+      "purpose": "Low scaling noise with higher short-category lapse (M0 start 2; kappa 0.5 -> fixed 1)"
+    },
+    {
+      "start_id": 3,
+      "w": 0.01,
+      "s0": 1.2,
+      "ell_short": 0.0105,
+      "ell_long": 0.0195,
+      "kappa": 1.0,
+      "purpose": "Low scaling noise, high baseline noise, low asymmetric lapse (M0 start 3; kappa 2 -> fixed 1)"
+    },
+    {
+      "start_id": 4,
+      "w": 0.02,
+      "s0": 0.25,
+      "ell_short": 0.224,
+      "ell_long": 0.056,
+      "kappa": 1.0,
+      "purpose": "Low baseline noise with high short-category lapse (M0 start 4; kappa 0.75 -> fixed 1)"
+    },
+    {
+      "start_id": 5,
+      "w": 0.04,
+      "s0": 0.9,
+      "ell_short": 0.002,
+      "ell_long": 0.008,
+      "kappa": 1.0,
+      "purpose": "Higher sensory noise with near-zero category-specific lapses (M0 start 5; kappa 1.33333 -> fixed 1)"
+    },
+    {
+      "start_id": 6,
+      "w": 0.07,
+      "s0": 0.15,
+      "ell_short": 0.13,
+      "ell_long": 0.07,
+      "kappa": 1.0,
+      "purpose": "Low baseline noise with moderate short-category lapse (M0 start 6; kappa 0.9 -> fixed 1)"
+    },
+    {
+      "start_id": 7,
+      "w": 0.12,
+      "s0": 0.45,
+      "ell_short": 0.036,
+      "ell_long": 0.324,
+      "kappa": 1.0,
+      "purpose": "High scaling noise with high long-category lapse (M0 start 7; kappa 1.11111 -> fixed 1)"
+    },
+    {
+      "start_id": 8,
+      "w": 0.2,
+      "s0": 0.35,
+      "ell_short": 0.098,
+      "ell_long": 0.002,
+      "kappa": 1.0,
+      "purpose": "Very high scaling noise with short-category lapse and near-zero long lapse (M0 start 8; kappa 1 -> fixed 1)"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "model_id": "Pure_bias_v1",
+  "scientific_alias": "M_pure_bias",
+  "registry_schema_version": "1.0",
+  "software_version": "0.1.0",
+  "implemented_scope": "No sensory evidence and no history: the only non-lapse term is M0's internal decision-cost bias kappa entering the log-odds as logit(0.5) - log(kappa), read out by probability matching (q = 1/(1+kappa)) as in every prior-only model, mixed with M0's category-dependent lapse; duration never enters prediction or likelihood eligibility",
+  "parameter_order": [
+    "ell_short",
+    "ell_long",
+    "kappa"
+  ],
+  "session_policy": "stateless_no_dynamic_episode_constant_prediction_every_trial",
+  "source_m0_registry": {
+    "file": "config/m0_sensory_v1.json",
+    "sha256": "557c5edb6b4085db1717b511587b4658681bc4d2088e311483b5f6a6eb9041d1"
+  },
+  "initial_pi": 0.5,
+  "bias_readout": {
+    "log_odds": "Lambda = logit(pi) - log(kappa) with pi = 0.5 fixed, i.e. M0's a0 with every sensory term removed",
+    "readout": "q = sigmoid(Lambda) = 1/(1+kappa); probability matching, identical to the prior-only family's q_t = pi_t readout",
+    "kappa_parameterization": "kappa = exp(raw_log_kappa), identical to M0",
+    "lapse": "category_dependent_ell_short_ell_long_keyed_on_the_true_current_category_identical_to_m0_and_every_other_model",
+    "update_rule": "none_no_state_nothing_is_updated",
+    "sensory_readout": "none_this_model_has_no_duration_dependent_sensory_evidence_of_any_kind",
+    "hidden_state": "none",
+    "hazard": "none",
+    "category_emission_in_outer_objective": false,
+    "true_block_identity_predictive_input": false,
+    "true_switch_index_predictive_input": false,
+    "identifiability_note": "p(long|c) = 0.5 + (1 - ell_c)(q - 0.5) has two observable rates and three parameters, so kappa and the lapses trade off along a ridge; the predictive NLL is unique, parameters are not. The multi-start identifiability check reports it; this is expected, not a software defect."
+  },
+  "initialization_table": {
+    "version": "m0_directional_lapse_kappa_eight_starts_v3_ell_short_ell_long_kappa_only_v1",
+    "file": "isolated_models/config/initializations/pure_bias_v1_starts.json",
+    "sha256": "727e6323de274fb51adb461968c3c0cd6d18db9ae1bdf7567b008943de22721c",
+    "count": 8,
+    "generation_policy": "reuse_m0_own_eight_registered_ell_short_ell_long_kappa_rows_by_start_id_drop_w_s0"
+  },
+  "convergence": {
+    "maximum_epochs": 2000,
+    "minimum_learning_rate": 1e-06,
+    "gradient_norm_tolerance": 1e-05,
+    "meaningful_improvement_tolerance": 1e-08,
+    "no_improvement_patience_epochs": 100,
+    "stable_training_window_epochs": 25,
+    "required_checks": [
+      "finite_objective",
+      "finite_parameters",
+      "finite_gradients",
+      "small_gradient_norm",
+      "stable_fresh_training_nll",
+      "no_parameter_transform_errors",
+      "no_optimizer_runtime_errors"
+    ],
+    "note": "Identical to every prior-only family member's convergence contract (M0's tolerances); no_probability_normalization_errors is dropped because q = sigmoid(-log kappa) and the lapse mixture are probabilities by construction."
+  },
+  "fitting": {
+    "lbfgs_maximum_steps": 250,
+    "lbfgs_learning_rate": 1.0,
+    "lbfgs_history_size": 10,
+    "lbfgs_maximum_evaluations_per_step": 20,
+    "lbfgs_tolerance_grad": 1e-09,
+    "lbfgs_tolerance_change": 1e-12,
+    "lbfgs_line_search_fn": "strong_wolfe",
+    "optional_adam_warmup_steps": 1000,
+    "optional_adam_learning_rate": 0.01
+  },
+  "multi_start_selection": {
+    "winner_criterion": "lowest_recalculated_best_training_mean_nll_among_converged_runs",
+    "near_equal_training_nll_tolerance": 1e-06,
+    "identifiability_parameter_distance_threshold": 0.25,
+    "parameter_distance_scale": [
+      0.2,
+      1.0,
+      1.0
+    ],
+    "additional_starts_policy": "report_need_only_never_generate_automatically",
+    "result_schema_version": "pure_bias_fit_result_v1"
+  },
+  "metrics": {
+    "primary": [
+      "elpd",
+      "mean_nll_per_valid_trial"
+    ],
+    "secondary": [
+      "brier_score",
+      "classification_accuracy"
+    ],
+    "diagnostics": [
+      "calibration_curve",
+      "overall_psychometric_curve",
+      "per_session_mean_nll",
+      "fitted_kappa",
+      "fitted_bias_probability_long"
+    ]
+  }
+}

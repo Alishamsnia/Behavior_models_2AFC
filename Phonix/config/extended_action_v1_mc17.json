@@ -1,0 +1,7 @@
+{
+  "extends": "extended_action_v1.json",
+  "source_m0_registry": {
+    "file": "config/m0_sensory_v1_mc17.json",
+    "sha256": "38b5d6819d9324e7c10fc4934887304679aac959e5cac60492a02c1032167551"
+  }
+}

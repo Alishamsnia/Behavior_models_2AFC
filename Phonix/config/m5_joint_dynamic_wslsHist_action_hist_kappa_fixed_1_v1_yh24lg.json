@@ -1,0 +1,37 @@
+{
+  "model_id": "M5_joint_dynamic_wslsHist_action_hist_kappa_fixed_1",
+  "schema_version": "m5_v1",
+  "workflow": "full_session_matched",
+  "include_sensory_reference": true,
+  "unconverged_source_policy": "flag_and_use",
+  "source_match_tolerance": 1e-09,
+  "fitting": {
+    "tail_policy": "report",
+    "maximum_cycles": 100,
+    "weight_steps": 20,
+    "sensory_steps": 40,
+    "action_steps": 15,
+    "wsls_steps": 15,
+    "dynamic_steps": 40,
+    "block_patience": 5,
+    "cycle_patience": 3,
+    "improvement_tolerance": 1e-07,
+    "gradient_tolerance": 1e-05,
+    "grid_divisions": 10,
+    "lbfgs_learning_rate": 1.0,
+    "lbfgs_history_size": 10,
+    "lbfgs_max_evaluations": 20,
+    "lbfgs_tolerance_grad": 1e-09,
+    "lbfgs_tolerance_change": 1e-12,
+    "weight_ftol": 1e-12,
+    "maximum_mean_tail_probability": 0.01,
+    "reference_tolerance": 1e-10
+  },
+  "source_registries": {
+    "sensory": "m0_sensory_v1_yh24lg.json",
+    "action": "m1_action_kernel_v1_yh24lg.json",
+    "wsls": "m1_stimulus_kernel_v1_yh24lg.json",
+    "dynamic": "m2_dynamic_block_length_v1_yh24lg.json"
+  },
+  "kappa_mode": "fixed_one"
+}

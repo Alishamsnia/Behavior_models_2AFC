@@ -1,0 +1,7 @@
+{
+  "model_id": "M5_joint_dynamic_wslsHist_action_hist_no_short_lapse",
+  "schema_version": "m5_joint_no_lapse_v1",
+  "lapse_mode": "no_short",
+  "base_registry": "m5_joint_dynamic_wslsHist_action_hist_v1_mc07.json",
+  "description": "MC07: full M5 joint model, free kappa, short-category lapse removed (p = q on short trials). Donors, settings and budgets from base_registry."
+}

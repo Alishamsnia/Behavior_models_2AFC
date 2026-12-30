@@ -1,0 +1,32 @@
+{
+  "mouse_id": "MC17",
+  "source_notebook": "",
+  "selection_rule": "Sessions listed in MC16_MC17_double_block_session_dates.xlsx with total trials > 200 and DidNotChoose / total trials <= 0.10.",
+  "session_ids": [
+    "MC17_block_single_interval_discrimination_202606_20260629_070020",
+    "MC17_block_single_interval_discrimination_202606_20260702_230953",
+    "MC17_block_single_interval_discrimination_202606_20260704_204048",
+    "MC17_block_single_interval_discrimination_202606_20260705_162121",
+    "MC17_block_single_interval_discrimination_202606_20260709_222245",
+    "MC17_block_single_interval_discrimination_202606_20260712_120406",
+    "MC17_block_single_interval_discrimination_202606_20260719_145845",
+    "MC17_block_single_interval_discrimination_202606_20260720_080545",
+    "MC17_block_single_interval_discrimination_202606_20260722_151441",
+    "MC17_block_single_interval_discrimination_202606_20260725_202123",
+    "MC17_block_single_interval_discrimination_202606_20260727_073309",
+    "MC17_block_single_interval_discrimination_202606_20260728_235750",
+    "MC17_block_single_interval_discrimination_202606_20260807_030540",
+    "MC17_block_single_interval_discrimination_202606_20260808_152540",
+    "MC17_block_single_interval_discrimination_202606_20260809_233554",
+    "MC17_block_single_interval_discrimination_202606_20260810_075653",
+    "MC17_block_single_interval_discrimination_202606_20260814_104610",
+    "MC17_block_single_interval_discrimination_202606_20260815_233509",
+    "MC17_block_single_interval_discrimination_202606_20260816_191406",
+    "MC17_block_single_interval_discrimination_202606_20260820_013136",
+    "MC17_block_single_interval_discrimination_202606_20260821_013732",
+    "MC17_block_single_interval_discrimination_202606_20260823_084141"
+  ],
+  "listed_session_count": 22,
+  "included_session_count": 22,
+  "excluded_by_legacy_preparation": []
+}

@@ -52,14 +52,14 @@ def collect(tagged):
     return {key:pd.DataFrame(value,columns=columns) for key,value in rows.items()},pd.DataFrame(audits)
 
 
-def summarize(events):
+def summarize(events, k=3, subjects=SUBJECTS):
     records=[]
     for panel,frame in events.items():
-        for c in (1,2,3):
-            for subject in (*SUBJECTS,'All subjects pooled'):
+        for c in range(1,k+1):
+            for subject in (*subjects,'All subjects pooled'):
                 for context in CONTEXTS:
                     g=frame[frame.cluster_label.eq(c)]
-                    if subject in SUBJECTS:g=g[g.subject.eq(subject)]
+                    if subject in subjects:g=g[g.subject.eq(subject)]
                     if context!=CONTEXTS[0]:g=g[g.block_context.eq(context)]
                     for (center,trace),e in g.groupby(['window_center','trace']):
                         records.append(dict(panel=panel,cluster_label=c,subject=subject,block_context=context,
@@ -78,39 +78,46 @@ def panel(ax,s,c,subject,context,kind):
     if g.empty:ax.text(.5,.5,'No qualifying sequences',transform=ax.transAxes,ha='center',fontsize=8)
 
 
-def run(tagged,labels,out):
+def run(tagged,labels,out,*,saved_events=None):
     out.mkdir(parents=True,exist_ok=True)
-    events,audit=collect(tagged);s=summarize(events)
+    ks=labels.K.unique()
+    if len(ks)!=1:raise ValueError('Expected exactly one K partition')
+    k=int(ks[0])
+    if set(labels.cluster_label)-{0}!=set(range(1,k+1)):raise ValueError('Incomplete cluster labels')
+    subjects=tuple(sorted(labels.subject.unique()))
+    events,audit=collect(tagged) if saved_events is None else saved_events
+    s=summarize(events,k,subjects)
     audit.to_csv(out/'session_input_audit.csv',index=False);labels.to_csv(out/'session_clusters_used.csv',index=False)
     events['E'].to_csv(out/'common_outcome_window_events.csv',index=False)
     events['F'].to_csv(out/'rare_sequence_window_events.csv',index=False);s.to_csv(out/'window_summary.csv',index=False)
     foot='E: C-C-C target after rewarded/punished middle common. F: C-C-R-C, measuring pre/rare/post correctness.\nComplete adjusted blocks only, final block excluded. Whole train must fit each 7-trial window (step 3, centers <=25). Pooled event SEM; overlapping windows are dependent.'
     with PdfPages(out/'ward_sequence_overview.pdf') as pdf:
-        for c in (1,2,3):
-            fig,axes=p.shell(f'K=3 / C{c}: complete-sequence overview',2,3,size=(18,10),
+        for c in range(1,k+1):
+            fig,axes=p.shell(f'K={k} / C{c}: complete-sequence overview',2,3,size=(18,10),
                              note='Pooled event summaries in all biased blocks, short blocks and long blocks. New Ward labels.')
             for col,context in enumerate(CONTEXTS):
                 for row,kind in enumerate(['E','F']):
                     panel(axes[row,col],s,c,'All subjects pooled',context,kind)
                     axes[row,col].set_title(f'{context} / {kind}')
-            p.footer(fig,foot);p.save(fig,out/f'cluster_{c}_overview',pdf)
+            p.footer(fig,foot);p.save(fig,out/f'cluster_{c}_overview',pdf,svg=True)
     with PdfPages(out/'ward_sequence_context_overview.pdf') as pdf:
         for context in CONTEXTS:
-            fig,axes=p.shell(f'K=3 sequence overview: {context}',3,2,size=(15,14),note='New Ward labels. Sequence definitions match the reference; no reaction-time filtering is applied.')
-            for c in (1,2,3):
+            fig,axes=p.shell(f'K={k} sequence overview: {context}',k,2,size=(15,4*k+2),note='New Ward labels. Sequence definitions match the reference; no reaction-time filtering is applied.')
+            for c in range(1,k+1):
                 for j,kind in enumerate(['E','F']):panel(axes[c-1,j],s,c,'All subjects pooled',context,kind)
-            p.footer(fig,foot);p.save(fig,out/('overview_'+context.replace(' ','_')),pdf)
+            p.footer(fig,foot);p.save(fig,out/('overview_'+context.replace(' ','_')),pdf,svg=True)
     with PdfPages(out/'ward_sequence_by_cluster.pdf') as all_pdf:
-        for c in (1,2,3):
+        for c in range(1,k+1):
             with PdfPages(out/f'ward_cluster_{c}_sequence_performance.pdf') as cluster_pdf:
                 for context in CONTEXTS:
-                    fig,axes=p.shell(f'K=3 / C{c}: {context}',2,4,size=(20,10),note='Pooled and individual-mouse event summaries; missing mouse/cluster support remains empty.')
-                    for j,subject in enumerate(['All subjects pooled',*SUBJECTS]):
+                    columns=1+len(subjects)
+                    fig,axes=p.shell(f'K={k} / C{c}: {context}',2,columns,size=(5*columns,10),note='Pooled and individual-mouse event summaries; missing mouse/cluster support remains empty.')
+                    for j,subject in enumerate(['All subjects pooled',*subjects]):
                         for row,kind in enumerate(['E','F']):panel(axes[row,j],s,c,subject,context,kind)
                     p.footer(fig,foot);all_pdf.savefig(fig);cluster_pdf.savefig(fig)
-                    p.save(fig,out/f'C{c}_{context.replace(" ","_")}')
-    (out/'methods.json').write_text(json.dumps(dict(K=3,window_size=7,window_step=3,max_window_center=25,
+                    p.save(fig,out/f'C{c}_{context.replace(" ","_")}',svg=True)
+    (out/'methods.json').write_text(json.dumps(dict(K=k,window_size=7,window_step=3,max_window_center=25,
         weighting='Pooled sequence/event means and event SEM; windows overlap',
         exclusions='Warm-up/neutral trials; incomplete final block; missing correctness in required response phases',
         E='Three common stimuli; final correctness, split by middle reward/punishment',F='C-C-R-C; pre/rare/post correctness'),indent=2)+'\n')
-    (out/'README.md').write_text('# Sequence performance\n\nIndependent reconstruction from verified raw trial timelines. Overview PDF: three contexts, three pages. Detailed PDF: three clusters x three contexts, nine pages; also split by cluster. Event identities, window membership and support are exported. No previous clustering code or trial caches are loaded.\n')
+    (out/'README.md').write_text(f'# K={k} sequence performance\n\nIndependent reconstruction from verified raw trial timelines. Cluster overview PDF: {k} pages. Context overview PDF: three contexts, three pages. Detailed PDF: {k} clusters x three contexts, {3*k} pages; also split by cluster. Event identities, window membership and support are exported. Uses the verified raw-trial export of the current Ward analysis; no previous clustering code or caches are loaded.\n')

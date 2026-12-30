@@ -1,0 +1,7 @@
+{
+  "model_id": "M5_joint_dynamic_wslsHist_action_hist_no_lapse",
+  "schema_version": "m5_joint_no_lapse_v1",
+  "lapse_mode": "none",
+  "base_registry": "../../../config/m5_joint_dynamic_wslsHist_action_hist_v1_mc17.json",
+  "description": "MC17: full M5 joint model, free kappa, both category lapses removed (p = q). Donors, settings and budgets from base_registry."
+}

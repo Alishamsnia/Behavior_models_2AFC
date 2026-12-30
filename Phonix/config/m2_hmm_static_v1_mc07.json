@@ -1,0 +1,21 @@
+{
+  "extends": "m2_hmm_static_v1.json",
+  "split": {
+    "version": "chronological_70_15_15_mc07_complete_20261222_v1",
+    "assignment_file": "config/splits/chronological_70_15_15_mc07_complete_20261222_v1.csv"
+  },
+  "task_moments": {
+    "mu_short_s": 0.5274799093344323,
+    "mu_long_s": 1.973683028422084,
+    "var_short_s2": 0.06997275485084692,
+    "var_long_s2": 0.07096715851301093,
+    "n_short": 24265,
+    "n_long": 24488,
+    "min_short_s": 0.2,
+    "max_short_s": 1.2,
+    "min_long_s": 1.3,
+    "max_long_s": 2.3,
+    "variance_ddof": 0,
+    "source": "All presented category/duration pairs from the 141 sessions in mc07_complete_sessions_20261222.json"
+  }
+}

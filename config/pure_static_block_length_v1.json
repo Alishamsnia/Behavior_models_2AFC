@@ -1,0 +1,124 @@
+{
+  "model_id": "Pure_static_block_length_v1",
+  "scientific_alias": "M_pure_HMM,static",
+  "registry_schema_version": "1.0",
+  "software_version": "0.1.0",
+  "implemented_scope": "no sensory evidence: M2_hmm_static_v1's fitted static-prototype constant-hazard HMM block belief read out by probability matching (non-lapse long-choice probability equals the pre-choice prior_long) and mixed only with the category-dependent lapse; the no-sensory sibling of M2_hmm_static_v1, exactly as Pure_action_v1 is the no-sensory sibling of its sensory parent; duration never enters prediction or likelihood eligibility",
+  "parameter_order": [
+    "ell_short",
+    "ell_long",
+    "ah",
+    "delta0"
+  ],
+  "session_policy": "independent_dynamic_episode_reset_to_neutral",
+  "source_m2_registry": {
+    "file": "config/m2_hmm_static_v1.json",
+    "sha256": "a0782df0b0a8c56c8323e658b98bcffc78a7e305a787695a9dbf849bd5638aa2"
+  },
+  "readout": {
+    "sensory_readout": "none",
+    "choice_rule": "probability_matching_non_lapse_probability_equals_pre_choice_prior_long",
+    "prior_long": "pi_t_equals_dot_of_pre_choice_block_belief_and_static_theta",
+    "lapse": "category_dependent_ell_short_ell_long_keyed_on_the_true_current_category_identical_to_pure_action_v1_and_every_other_model",
+    "likelihood_gate": "valid_binary_choice_and_finite_binary_current_category_duration_never_read",
+    "duration_read": false,
+    "expressiveness": "p_t_lies_between_pi_t_and_one_half_and_pi_t_lies_in_sigmoid_minus_delta0_to_sigmoid_delta0_follows_inferred_block_high_hazard_can_predict_alternation"
+  },
+  "hmm": {
+    "state_order": [
+      "N",
+      "S",
+      "L"
+    ],
+    "subjective_prototypes": [
+      "0.5",
+      "sigmoid(-delta0)",
+      "sigmoid(delta0)"
+    ],
+    "prototype_use": "same_subjective_prototypes_in_choice_prior_and_category_emission",
+    "hazard": "constant_biased_hazard_sigmoid_ah_with_tied_neutral_half_hazard",
+    "neutral_hazard_scale": 0.5,
+    "initial_pre_choice_belief": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "neutral_reentry": false,
+    "biased_switch_rule": "S_to_L_and_L_to_S_only",
+    "within_trial_order": "predict_then_emission_update_then_transition",
+    "invalid_feedback_policy": "retain_belief_then_apply_task_trial_transition",
+    "category_emission_in_outer_objective": false,
+    "prototype_learning": false,
+    "true_block_predictive_input": false,
+    "true_run_length_predictive_input": false,
+    "transition_kernel": "m0_sensory_v1.model.m1_session.constant_hazard_transition_matrix_unchanged"
+  },
+  "initialization_table": {
+    "version": "pure_static_block_length_exact_m2_hmm_static_minus_sensory_v1",
+    "file": "config/initializations/pure_static_block_length_v1_starts.json",
+    "sha256": "ab480cba61e6069452564bb864b33efed248c3263284550357b96f5f2248af8c",
+    "count": 8,
+    "generation_policy": "reuse_each_M2_hmm_static_start_by_id_dropping_w_s0_kappa_unchanged"
+  },
+  "convergence": {
+    "maximum_epochs": 2000,
+    "minimum_learning_rate": 1e-06,
+    "gradient_norm_tolerance": 1e-05,
+    "meaningful_improvement_tolerance": 1e-08,
+    "no_improvement_patience_epochs": 100,
+    "stable_training_window_epochs": 25,
+    "required_checks": [
+      "finite_objective",
+      "finite_parameters",
+      "finite_gradients",
+      "small_gradient_norm",
+      "stable_fresh_training_nll",
+      "no_parameter_transform_errors",
+      "no_probability_normalization_errors"
+    ],
+    "note": "Identical to M2_hmm_static_v1's seven checks and tolerances (verified at registry load); there is no run-length tail, so no tail-occupancy check exists."
+  },
+  "fitting": {
+    "lbfgs_maximum_steps": 250,
+    "lbfgs_learning_rate": 1.0,
+    "lbfgs_history_size": 10,
+    "lbfgs_maximum_evaluations_per_step": 20,
+    "lbfgs_tolerance_grad": 1e-09,
+    "lbfgs_tolerance_change": 1e-12,
+    "lbfgs_line_search_fn": "strong_wolfe",
+    "optional_adam_warmup_steps": 100,
+    "optional_adam_learning_rate": 0.01
+  },
+  "multi_start_selection": {
+    "winner_criterion": "lowest_recalculated_best_training_mean_nll_among_converged_runs",
+    "near_equal_training_nll_tolerance": 1e-06,
+    "identifiability_parameter_distance_threshold": 0.25,
+    "parameter_distance_scale": [
+      0.2,
+      1.0,
+      2.0,
+      1.5
+    ],
+    "additional_starts_policy": "report_need_only_never_generate_automatically",
+    "result_schema_version": "pure_static_block_length_fit_result_v1"
+  },
+  "metrics": {
+    "primary": [
+      "elpd",
+      "mean_nll_per_valid_trial",
+      "delta_bits_per_trial_vs_m2_hmm_static"
+    ],
+    "diagnostics": [
+      "calibration_curve",
+      "overall_psychometric_curve",
+      "per_session_mean_nll",
+      "prediction_distribution",
+      "block_belief_trajectory",
+      "trialwise_prior_long",
+      "trialwise_emission_normalizer",
+      "hazard_boundary_proximity_and_implied_mean_duration",
+      "static_subjective_prototypes",
+      "delta0_distance_from_log4"
+    ]
+  }
+}

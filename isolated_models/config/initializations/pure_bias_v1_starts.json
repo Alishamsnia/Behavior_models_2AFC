@@ -1,0 +1,76 @@
+{
+  "model_id": "Pure_bias_v1",
+  "table_version": "m0_directional_lapse_kappa_eight_starts_v3_ell_short_ell_long_kappa_only_v1",
+  "frozen": true,
+  "generation_policy": "reuse_m0_own_eight_registered_ell_short_ell_long_kappa_rows_by_start_id_drop_w_s0",
+  "parameter_order": [
+    "ell_short",
+    "ell_long",
+    "kappa"
+  ],
+  "lapse_max": 1.0,
+  "m0_source": {
+    "file": "config/initializations/m0_sensory_v1_starts_ell100.json",
+    "table_version": "m0_directional_lapse_kappa_eight_starts_v3",
+    "sha256": "72cfa67383c52e261adab9d20feb441b31e4367ff3746a7de132c69e4b385480"
+  },
+  "note": "Exactly eight starts, not a Cartesian grid. Every row equals its M0 source row on (ell_short, ell_long, kappa) by start_id. Starts are independent; no cross-window warm starts.",
+  "starts": [
+    {
+      "start_id": 1,
+      "ell_short": 0.03,
+      "ell_long": 0.03,
+      "kappa": 1.0,
+      "purpose": "M0 start row 1 (ell_short, ell_long, kappa) with w/s0 dropped; non-lapse P(long)=1/(1+kappa)=0.5000"
+    },
+    {
+      "start_id": 2,
+      "ell_short": 0.135,
+      "ell_long": 0.015,
+      "kappa": 0.5,
+      "purpose": "M0 start row 2 (ell_short, ell_long, kappa) with w/s0 dropped; non-lapse P(long)=1/(1+kappa)=0.6667"
+    },
+    {
+      "start_id": 3,
+      "ell_short": 0.0105,
+      "ell_long": 0.0195,
+      "kappa": 2.0,
+      "purpose": "M0 start row 3 (ell_short, ell_long, kappa) with w/s0 dropped; non-lapse P(long)=1/(1+kappa)=0.3333"
+    },
+    {
+      "start_id": 4,
+      "ell_short": 0.224,
+      "ell_long": 0.056,
+      "kappa": 0.75,
+      "purpose": "M0 start row 4 (ell_short, ell_long, kappa) with w/s0 dropped; non-lapse P(long)=1/(1+kappa)=0.5714"
+    },
+    {
+      "start_id": 5,
+      "ell_short": 0.002,
+      "ell_long": 0.008,
+      "kappa": 1.3333333333333333,
+      "purpose": "M0 start row 5 (ell_short, ell_long, kappa) with w/s0 dropped; non-lapse P(long)=1/(1+kappa)=0.4286"
+    },
+    {
+      "start_id": 6,
+      "ell_short": 0.13,
+      "ell_long": 0.07,
+      "kappa": 0.9,
+      "purpose": "M0 start row 6 (ell_short, ell_long, kappa) with w/s0 dropped; non-lapse P(long)=1/(1+kappa)=0.5263"
+    },
+    {
+      "start_id": 7,
+      "ell_short": 0.036,
+      "ell_long": 0.324,
+      "kappa": 1.1111111111111112,
+      "purpose": "M0 start row 7 (ell_short, ell_long, kappa) with w/s0 dropped; non-lapse P(long)=1/(1+kappa)=0.4737"
+    },
+    {
+      "start_id": 8,
+      "ell_short": 0.098,
+      "ell_long": 0.002,
+      "kappa": 1.0,
+      "purpose": "M0 start row 8 (ell_short, ell_long, kappa) with w/s0 dropped; non-lapse P(long)=1/(1+kappa)=0.5000"
+    }
+  ]
+}

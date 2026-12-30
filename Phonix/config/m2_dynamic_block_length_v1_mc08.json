@@ -1,0 +1,7 @@
+{
+  "extends": "m2_dynamic_block_length_v1.json",
+  "source_m2_registry": {
+    "file": "config/m2_hmm_static_v1_mc08.json",
+    "sha256": "6286493c6c5740dd45611efd27e9d9c86f34f78f18f3191aadcd88315b1dc187"
+  }
+}

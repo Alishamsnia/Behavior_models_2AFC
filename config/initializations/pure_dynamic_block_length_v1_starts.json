@@ -1,0 +1,23 @@
+{
+  "model_id": "Pure_dynamic_block_length_v1",
+  "table_version": "pure_dynamic_block_length_exact_m2_dynamic_block_length_minus_sensory_v1",
+  "frozen": true,
+  "generation_policy": "reuse_each_M2_dynamic_block_length_start_by_id_dropping_w_s0_kappa_unchanged",
+  "parameter_order": ["ell_short", "ell_long", "ah", "delta0", "bh"],
+  "lapse_max": 1.0,
+  "m2_dynamic_block_length_source": {
+    "file": "config/initializations/m2_dynamic_block_length_v1_starts.json",
+    "table_version": "m2_dynamic_block_length_exact_m2_plus_bh_v1",
+    "sha256": "f2e0624d843778e99ad814b95d1413465976c7255fa88ddef352290fa2696ada"
+  },
+  "starts": [
+    {"start_id": 1, "source_m2_dynamic_block_length_start_id": 1, "ell_short": 0.03, "ell_long": 0.03, "ah": -3.367295829986932, "delta0": 1.3862943611198906, "bh": 0.02, "purpose": "Exact M2_dynamic_block_length start 1 with the sensory w, s0, kappa removed (parent purpose: Exact M2 start 1 plus broad positive duration slope)"},
+    {"start_id": 2, "source_m2_dynamic_block_length_start_id": 2, "ell_short": 0.135, "ell_long": 0.015, "ah": -4.59511985013459, "delta0": 1.3862943611198906, "bh": 0.05, "purpose": "Exact M2_dynamic_block_length start 2 with the sensory w, s0, kappa removed (parent purpose: Exact M2 start 2 plus moderate duration slope)"},
+    {"start_id": 3, "source_m2_dynamic_block_length_start_id": 3, "ell_short": 0.0105, "ell_long": 0.0195, "ah": -3.8918202981106265, "delta0": 1.3862943611198906, "bh": 0.1, "purpose": "Exact M2_dynamic_block_length start 3 with the sensory w, s0, kappa removed (parent purpose: Exact M2 start 3 plus intermediate duration slope)"},
+    {"start_id": 4, "source_m2_dynamic_block_length_start_id": 4, "ell_short": 0.224, "ell_long": 0.056, "ah": -2.9444389791664403, "delta0": 1.3862943611198906, "bh": 0.2, "purpose": "Exact M2_dynamic_block_length start 4 with the sensory w, s0, kappa removed (parent purpose: Exact M2 start 4 plus strong duration slope)"},
+    {"start_id": 5, "source_m2_dynamic_block_length_start_id": 5, "ell_short": 0.002, "ell_long": 0.008, "ah": -2.4423470353692043, "delta0": 1.3862943611198906, "bh": 0.4, "purpose": "Exact M2_dynamic_block_length start 5 with the sensory w, s0, kappa removed (parent purpose: Exact M2 start 5 plus sharp duration slope)"},
+    {"start_id": 6, "source_m2_dynamic_block_length_start_id": 6, "ell_short": 0.13, "ell_long": 0.07, "ah": -1.9924301646902063, "delta0": 1.3862943611198906, "bh": 0.08, "purpose": "Exact M2_dynamic_block_length start 6 with the sensory w, s0, kappa removed (parent purpose: Exact M2 start 6 plus moderate duration slope)"},
+    {"start_id": 7, "source_m2_dynamic_block_length_start_id": 7, "ell_short": 0.036, "ell_long": 0.324, "ah": -1.3862943611198906, "delta0": 1.3862943611198906, "bh": 0.3, "purpose": "Exact M2_dynamic_block_length start 7 with the sensory w, s0, kappa removed (parent purpose: Exact M2 start 7 plus strong duration slope)"},
+    {"start_id": 8, "source_m2_dynamic_block_length_start_id": 8, "ell_short": 0.098, "ell_long": 0.002, "ah": -0.6190392084062235, "delta0": 1.3862943611198906, "bh": 0.01, "purpose": "Exact M2_dynamic_block_length start 8 with the sensory w, s0, kappa removed (parent purpose: Exact M2 start 8 plus near-zero duration slope)"}
+  ]
+}

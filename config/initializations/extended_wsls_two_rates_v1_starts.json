@@ -1,0 +1,86 @@
+{
+  "model_id": "Extended_WSLS_two_rates_v1",
+  "table_version": "m0_lapse_eight_starts_two_outcome_rates_v1",
+  "frozen": true,
+  "generation_policy": "preserve_M0_lapses_by_id_pair_two_registered_learning_rate_grids",
+  "parameter_order": [
+    "ell_short",
+    "ell_long",
+    "a_win",
+    "a_loss"
+  ],
+  "lapse_max": 1.0,
+  "m0_source": {
+    "file": "config/initializations/m0_sensory_v1_starts_ell100.json",
+    "table_version": "m0_directional_lapse_kappa_eight_starts_v3",
+    "sha256": "72cfa67383c52e261adab9d20feb441b31e4367ff3746a7de132c69e4b385480"
+  },
+  "learning_rate_assignment_policy": "Win: .02,.05,.1,.2,.35,.5,.7,.9; loss: .02,.7,.5,.35,.2,.1,.05,.9. Two tied starts; six asymmetric starts; each marginal retains the original eight-rate grid.",
+  "note": "Exactly eight joint starts, not a Cartesian grid. Original M0 lapse pairs are retained by ID. Starts are independent; no cross-window warm starts.",
+  "starts": [
+    {
+      "start_id": 1,
+      "ell_short": 0.03,
+      "ell_long": 0.03,
+      "purpose": "M0 lapse row 1; alpha_win=0.02; alpha_loss=0.02",
+      "a_win": -3.8918202981106265,
+      "a_loss": -3.8918202981106265
+    },
+    {
+      "start_id": 2,
+      "ell_short": 0.135,
+      "ell_long": 0.015,
+      "purpose": "M0 lapse row 2; alpha_win=0.05; alpha_loss=0.7",
+      "a_win": -2.9444389791664403,
+      "a_loss": 0.8472978603872034
+    },
+    {
+      "start_id": 3,
+      "ell_short": 0.0105,
+      "ell_long": 0.0195,
+      "purpose": "M0 lapse row 3; alpha_win=0.1; alpha_loss=0.5",
+      "a_win": -2.197224577336219,
+      "a_loss": 0.0
+    },
+    {
+      "start_id": 4,
+      "ell_short": 0.224,
+      "ell_long": 0.056,
+      "purpose": "M0 lapse row 4; alpha_win=0.2; alpha_loss=0.35",
+      "a_win": -1.3862943611198906,
+      "a_loss": -0.6190392084062235
+    },
+    {
+      "start_id": 5,
+      "ell_short": 0.002,
+      "ell_long": 0.008,
+      "purpose": "M0 lapse row 5; alpha_win=0.35; alpha_loss=0.2",
+      "a_win": -0.6190392084062235,
+      "a_loss": -1.3862943611198906
+    },
+    {
+      "start_id": 6,
+      "ell_short": 0.13,
+      "ell_long": 0.07,
+      "purpose": "M0 lapse row 6; alpha_win=0.5; alpha_loss=0.1",
+      "a_win": 0.0,
+      "a_loss": -2.197224577336219
+    },
+    {
+      "start_id": 7,
+      "ell_short": 0.036,
+      "ell_long": 0.324,
+      "purpose": "M0 lapse row 7; alpha_win=0.7; alpha_loss=0.05",
+      "a_win": 0.8472978603872034,
+      "a_loss": -2.9444389791664403
+    },
+    {
+      "start_id": 8,
+      "ell_short": 0.098,
+      "ell_long": 0.002,
+      "purpose": "M0 lapse row 8; alpha_win=0.9; alpha_loss=0.9",
+      "a_win": 2.1972245773362196,
+      "a_loss": 2.1972245773362196
+    }
+  ]
+}

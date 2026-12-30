@@ -1,0 +1,28 @@
+{
+  "split_version": "chronological_70_15_15_mc17_v1",
+  "policy": "chronological_per_mouse_largest_remainder",
+  "proportions": {
+    "train": 0.7,
+    "validation": 0.15,
+    "test": 0.15
+  },
+  "tie_priority": [
+    "test",
+    "validation",
+    "train"
+  ],
+  "assignment_file": "chronological_70_15_15_mc17_v1.csv",
+  "assignment_sha256": "37806fb59689c974dd1f97546e8cc68ad90c3defd146fd569fbdc54205e0eb08",
+  "source": "22 listed MC17 sessions; legacy 5+5 ISI filter bypassed; opto trials kept",
+  "source_session_manifest": "../subjects/mc17_model_v24_commented_sessions.json",
+  "excluded_before_split": [],
+  "counts_by_mouse": {
+    "MC17": {
+      "total": 22,
+      "train": 16,
+      "validation": 3,
+      "test": 3
+    }
+  },
+  "locked_test_evaluated": false
+}

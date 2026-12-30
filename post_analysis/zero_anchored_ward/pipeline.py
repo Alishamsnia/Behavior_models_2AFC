@@ -22,6 +22,7 @@ from post_analysis.expanded_model_comparison.config import MODEL_SPECS
 NAME='sliding_window_pattern_exploration_zero_anchored_colstd_rowl2_ward_four_features_star'
 ROOT=data.BASE/'pooled/clustering'
 DEFAULT_OUT=ROOT/NAME
+YH24LG_NAME=NAME+'_with_yh24lg'
 REFERENCE=ROOT/'sliding_window_pattern_exploration_rbf_four_features_star'
 FOLDERS=['01_clustering_input','02_cluster_labels','03_number_of_clusters','05_cluster_tables','06_audit',
          '07_comparison_to_frozen','07_hypothesis_followup','08_scaling_sensitivity']
@@ -35,12 +36,12 @@ def file_hashes(folder):
     return {str(p.resolve()):data.sha(p) for p in sorted(folder.rglob('*')) if p.is_file() and '__pycache__' not in p.parts}
 
 
-def protected():
+def protected(run_name=NAME):
     # All pre-existing clustering results and code are read-only, except THIS new result.
     result={}
     if ROOT.exists():
         for folder in ROOT.iterdir():
-            if folder.is_dir() and folder.name!=NAME and not folder.name.startswith(NAME+'.'):
+            if folder.is_dir() and folder.name!=run_name and not folder.name.startswith(run_name+'.') and '.staging_' not in folder.name:
                 result.update(file_hashes(folder))
     result.update(file_hashes(data.REPO/'post_analysis/session_clustering'))
     return result
@@ -50,6 +51,8 @@ def readouts(raw,labels,tables):
     rows=[]
     for spec in MODEL_SPECS:
         for r in raw.to_dict('records'):
+            if pd.isna(r['nll__'+spec.model_id]):
+                continue
             def value(name):return r[f'param__{spec.model_id}__{name}']
             result={key:r[key] for key in data.IDS};result['model']=spec.model_id
             result['test_gain_vs_sensory']=r['nll__m0_sensory']-r['nll__'+spec.model_id]
@@ -75,7 +78,9 @@ def readouts(raw,labels,tables):
         for c,g in group[group.cluster_label.gt(0)].groupby('cluster_label'):
             for column in raw.filter(regex='^(param__|nll__)'):
                 values=g[column]
-                parameters.append(dict(K=k,cluster_label=c,feature=column,median=values.median(),q25=values.quantile(.25),q75=values.quantile(.75)))
+                available=values.notna()
+                parameters.append(dict(K=k,cluster_label=c,feature=column,median=values.median(),q25=values.quantile(.25),q75=values.quantile(.75),
+                                       n_sessions=int(available.sum()),n_mice=g.loc[available,'subject'].nunique()))
     pd.DataFrame(parameters).to_csv(tables/'model_parameter_profiles.csv',index=False)
 
 
@@ -94,7 +99,7 @@ def rt_transitions(trans,out,tables,pdf):
     pd.concat(records,ignore_index=True).to_csv(tables/'K3_rt_transition_summary.csv',index=False)
 
 
-def report(raw,gains,geom,tree,labels,trials,observed,out):
+def report(raw,gains,geom,tree,labels,trials,observed,out,*,sensory_order=False,saved_events=None):
     tables=out/'05_cluster_tables';pages=[];profiles=[];raw_profiles=[];beh_profiles=[];orders=[];bins=[];choices=[];contrasts=[];support=[]
     readouts(raw,labels,tables)
     for k,ll in labels.groupby('K',sort=True):
@@ -103,22 +108,25 @@ def report(raw,gains,geom,tree,labels,trials,observed,out):
         signed=pd.DataFrame(gains,columns=core.FEATURES).assign(subject=raw.subject,cluster_label=ll.cluster_label)
         signed=signed[signed.cluster_label.gt(0)]
         raw_profiles.append(plots.means_equal_mouse(signed,list(core.FEATURES)).reset_index().assign(K=k))
-        trans,rare=behavior.event_tables(tagged)
+        trans,rare=behavior.event_tables(tagged) if saved_events is None else saved_events[k]
         trans.to_csv(tables/f'K{k}_choice_transition_events.csv',index=False);rare.to_csv(tables/f'K{k}_choice_rare_events.csv',index=False)
         with PdfPages(dest/f'K{k}_report.pdf') as pdf:
-            fig,pr,bpr=plots.fingerprint(raw,gains,geom,ll,observed,k);profiles.append(pr);beh_profiles.append(bpr)
+            fig,pr,bpr=plots.fingerprint(raw,gains,geom,ll,observed,k,sensory_order=sensory_order);profiles.append(pr);beh_profiles.append(bpr)
             plots.save(fig,dest/f'K{k}_1_fingerprint',pdf)
-            plots.save(plots.methods(k),dest/f'K{k}_2_methods',pdf)
+            plots.save(plots.methods(k,sensory_order=sensory_order),dest/f'K{k}_2_methods',pdf)
             plots.save(plots.gain_details(raw,gains,ll,k),dest/f'K{k}_3_gains_raw_units',pdf)
             fig,order=plots.session_heatmap(raw,gains,geom,ll,tree,k);orders.append(order)
             plots.save(fig,dest/f'K{k}_4_session_heatmap',pdf)
             # Separate explicitly named editable PDF for reference navigation.
             shutil.copyfile(dest/f'K{k}_4_session_heatmap.pdf',dest/f'K{k}_4_session_heatmap_illustrator.pdf')
             titles=['fingerprint','methods','gains_raw_units','session_heatmap']
-            if k==4:
-                from . import k4_figures
-                titles+=k4_figures.render(tagged,trans,rare,dest,tables,pdf)
-                choices.append(pd.read_csv(tables/'K4_choice_behavior_plotted.csv'))
+            if k==4 or (k==5 and 'YH24LG' in set(raw.subject)):
+                if k==4:
+                    from . import k4_figures as renderer
+                else:
+                    from . import k5_figures as renderer
+                titles+=renderer.render(tagged,trans,rare,dest,tables,pdf)
+                choices.append(pd.read_csv(tables/f'K{k}_choice_behavior_plotted.csv'))
                 for condition,mask in behavior.rt_masks(tagged).items():
                     for c in range(1,k+1):
                         frame=tagged[mask & tagged.cluster_label.eq(c) & tagged.latency_eligible]
@@ -158,13 +166,16 @@ def report(raw,gains,geom,tree,labels,trials,observed,out):
     return pd.DataFrame(pages)
 
 
-def analysis(out,replicates=100,raw_root=data.RAW_ROOT):
+def analysis(out,replicates=100,raw_root=data.RAW_ROOT,include_yh24lg=False):
     for folder in FOLDERS:(out/folder).mkdir(parents=True)
-    raw,gains,trials,pred_audit,baseline,sources=data.collect()
+    subjects=(*data.SUBJECTS,'YH24LG') if include_yh24lg else data.SUBJECTS
+    run_name=YH24LG_NAME if include_yh24lg else NAME
+    raw,gains,trials,pred_audit,baseline,sources=data.collect(subjects)
     trials,rt_audit,raw_sources=data.raw_behavior(trials,raw_root);sources.update(raw_sources)
     geom,tree,candidates,selection,draws,loo,optimal=core.clustering(gains,raw.subject.to_numpy(),replicates=replicates)
-    ks=sorted({2,3,4,optimal}&set(candidates))
-    if not {2,3,4}.issubset(ks):raise ValueError('Reference report family requires distinct K2/K3/K4 partitions')
+    required={2,3,4,5} if include_yh24lg else {2,3,4}
+    ks=sorted((required|{optimal})&set(candidates))
+    if not required.issubset(ks):raise ValueError(f'Reference report family requires distinct partitions for {sorted(required)}')
     input_dir=out/'01_clustering_input';audit_dir=out/'06_audit';tables=out/'05_cluster_tables';k_dir=out/'03_number_of_clusters'
     for name,values in [('signed_feature_values',gains),('positive_feature_values',geom.positive),
                         ('column_scaled_feature_values',geom.scaled),('normalized_feature_values',geom.z)]:
@@ -184,7 +195,9 @@ def analysis(out,replicates=100,raw_root=data.RAW_ROOT):
                       reduced_model=['training_fitted_constant',*([core.MODELS[0]]*3)],full_model=core.MODELS,
                       raw_units='nats/trial',clustering_units='dimensionless',selected=True)).to_csv(input_dir/'feature_manifest.csv',index=False)
     pd.DataFrame(gains,columns=core.FEATURES).corr().to_csv(input_dir/'raw_feature_correlations.csv')
-    labels=pd.concat([raw[data.IDS].assign(variant='zero_anchored_colstd_rowl2_ward_four_features_star',K=k,cluster_label=candidates[k]) for k in ks],ignore_index=True)
+    variant='zero_anchored_colstd_rowl2_ward_four_features_star'
+    if include_yh24lg:variant+='_with_yh24lg'
+    labels=pd.concat([raw[data.IDS].assign(variant=variant,K=k,cluster_label=candidates[k]) for k in ks],ignore_index=True)
     all_labels=pd.concat([raw[data.IDS].assign(K=k,cluster_label=lab) for k,lab in candidates.items()],ignore_index=True)
     labels.to_csv(out/'selected_session_clusters.csv',index=False)
     all_labels.to_csv(out/'02_cluster_labels/all_candidate_labels.csv',index=False)
@@ -204,15 +217,18 @@ def analysis(out,replicates=100,raw_root=data.RAW_ROOT):
     observed=behavior.interpretation_metrics(trials);observed.to_csv(tables/'observed_session_metrics.csv',index=False)
     report(raw,gains,geom,tree,labels,trials,observed,out)
     ll3=labels[labels.K.eq(3)].reset_index(drop=True);tagged=behavior.attach(trials,ll3)
-    sequences.run(tagged,ll3,out/'04_clusters_K3/sequence_performance')
+    for k in (ks if include_yh24lg else [3]):
+        ll=labels[labels.K.eq(k)].reset_index(drop=True)
+        sequences.run(behavior.attach(trials,ll),ll,out/f'04_clusters_K{k}/sequence_performance')
     followup.run(tagged,ll3,out/'07_hypothesis_followup')
     rt_audit.to_csv(out/'07_hypothesis_followup/tables/raw_session_audit.csv',index=False)
     sensitivity.run(raw,gains,labels,out/'08_scaling_sensitivity')
     old_labels=REFERENCE/'selected_session_clusters.csv'
     if old_labels.exists():
-        sensitivity.historical(labels,old_labels,out/'07_comparison_to_frozen');sources[str(old_labels.resolve())]=data.sha(old_labels)
+        sensitivity.historical(labels,old_labels,out/'07_comparison_to_frozen',include_yh24lg=include_yh24lg);sources[str(old_labels.resolve())]=data.sha(old_labels)
     else:raise FileNotFoundError('Reference label CSV required for requested comparison figures: '+str(old_labels))
-    protocol=dict(name=NAME,features=list(core.FEATURES),formulas=list(core.FORMULAS),n_sessions=len(raw),n_trials=len(trials),
+    protocol=dict(name=run_name,features=list(core.FEATURES),formulas=list(core.FORMULAS),n_sessions=len(raw),n_trials=len(trials),
+                  sessions_per_subject=raw.groupby('subject').size().to_dict(),
                   normalization=dict(clamp='max(0, signed gain)',column_scale='Global sample SD of positive gains, ddof=1; no centering',
                                      row_scale='u / sqrt(sum(u**2) + epsilon**2)',epsilon=core.EPSILON,
                                      zero_columns='Denominator 1 for all-zero coordinate; reject nonzero constant coordinate',
@@ -233,6 +249,13 @@ def analysis(out,replicates=100,raw_root=data.RAW_ROOT):
     config_path=data.REPO/'post_analysis/expanded_model_comparison/config.py';sources[str(config_path)]=data.sha(config_path)
     json_write(audit_dir/'source_manifest.json',[dict(path=path,sha256=value) for path,value in sorted(sources.items())])
     write_readme(out,protocol,selection,loo)
+    if include_yh24lg:
+        path=out/'README.md'
+        text=path.read_text().replace('python -m post_analysis.zero_anchored_ward`','python -m post_analysis.zero_anchored_ward --include-yh24lg`')
+        forced=int(pred_audit.query("subject == 'YH24LG' and split == 'test'").forced_fit.eq(True).sum())
+        path.write_text(text+'\n## YH24LG cohort extension\n\nThe four original models supply all 36 YH24LG test sessions. '
+                        f'{forced} previously forced fits are marked in the prediction audit. '
+                        'Optional broader-registry annotations are blank for YH24LG. The historical RBF comparison uses the original three mice. K2–K5 and the silhouette-selected K include sequence reports.\n')
     return protocol
 
 
@@ -275,7 +298,7 @@ Behavior is descriptive on the same sessions used to define clusters. Core RT us
     (out/'README.md').write_text(text)
 
 
-def coverage(out):
+def coverage(out,include_yh24lg=False):
     """Every reference family is mapped to its new scientific equivalent, not copied artifacts."""
     mapping=[]
     for k in (2,3,4):
@@ -307,6 +330,14 @@ def coverage(out):
         mapping.append(dict(reference_family='K4 extended RT: '+suffix,
                             new_figure=f'04_clusters_K4/K4_{suffix}.png',
                             adaptation='Four-cluster version of the reference extended reaction-time report'))
+    if include_yh24lg:
+        mapped={row['new_figure'] for row in mapping}
+        for kfolder in sorted(out.glob('04_clusters_K*')):
+            for path in sorted(kfolder.rglob('*.png')):
+                relative=str(path.relative_to(out))
+                if relative not in mapped:
+                    mapping.append(dict(reference_family=f'{kfolder.name}/{path.stem}',new_figure=relative,
+                                        adaptation='Original Ward layout for the four-mouse cohort'))
     for row in mapping:
         if not (out/row['new_figure']).exists():raise RuntimeError('Missing figure family: '+str(row))
     pd.DataFrame(mapping).to_csv(out/'figure_coverage.csv',index=False)
@@ -314,41 +345,58 @@ def coverage(out):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output',type=Path,default=DEFAULT_OUT)
+    parser.add_argument('--output',type=Path)
+    parser.add_argument('--include-yh24lg',action='store_true')
     parser.add_argument('--raw-root',type=Path,default=data.RAW_ROOT)
     parser.add_argument('--stability-replicates',type=int,default=100)
     parser.add_argument('--replace',action='store_true',help='Replace only a previously published run of this new analysis, retaining its backup')
-    args=parser.parse_args();out=args.output.resolve()
+    args=parser.parse_args()
+    run_name=YH24LG_NAME if args.include_yh24lg else NAME
+    out=(args.output or ROOT/run_name).resolve()
     if args.stability_replicates<1:parser.error('At least one stability replicate required')
-    if out==REFERENCE.resolve() or (ROOT.resolve() in out.parents and (out.parent!=ROOT.resolve() or out.name!=NAME)):
+    if out==REFERENCE.resolve() or (ROOT.resolve() in out.parents and (out.parent!=ROOT.resolve() or out.name!=run_name)):
         parser.error('Inside the historical clustering directory, output must use the new analysis name')
-    if out.exists() and not args.replace:parser.error('Output already exists; use --replace to retain a backup and publish a new run')
+    had_output=out.exists()
+    if had_output and not args.replace:parser.error('Output already exists; use --replace to retain a backup and publish a new run')
     if out.exists():
         protocol_path=out/'02_cluster_labels/protocol.json'
-        if not protocol_path.exists() or json.loads(protocol_path.read_text()).get('name')!=NAME:
+        if not protocol_path.exists() or json.loads(protocol_path.read_text()).get('name')!=run_name:
             parser.error('Refusing replacement of a directory not owned by this analysis')
     out.parent.mkdir(parents=True,exist_ok=True)
-    before=protected();own_source=file_hashes(Path(__file__).parent)
-    stage=Path(tempfile.mkdtemp(prefix=NAME+'.staging_',dir=out.parent))
+    before=protected(run_name);own_source=file_hashes(Path(__file__).parent)
+    stage=Path(tempfile.mkdtemp(prefix=run_name+'.staging_',dir=out.parent))
     print('STAGING',stage,flush=True)
     try:
-        with threadpool_limits(limits=1):protocol=analysis(stage,args.stability_replicates,args.raw_root)
-        coverage(stage)
+        with threadpool_limits(limits=1):protocol=analysis(stage,args.stability_replicates,args.raw_root,args.include_yh24lg)
+        coverage(stage,args.include_yh24lg)
         if own_source!=file_hashes(Path(__file__).parent):raise RuntimeError('Analysis code changed during the run; rerun the final source version')
-        if before!=protected():raise RuntimeError('Historical result/code preservation check failed')
+        if before!=protected(run_name):raise RuntimeError('Historical result/code preservation check failed')
         json_write(stage/'06_audit/preservation_audit.json',dict(unchanged=True,n_protected_files=len(before),sha256=before))
         pdfs={str(path.relative_to(stage)):len(PdfReader(path).pages) for path in sorted(stage.rglob('*.pdf'))}
         for k in protocol['k_selection']['reported_K']:
-            expected=9 if k==3 else 8 if k==4 else 6
+            expected=9 if k==3 else 8 if k==4 or (k==5 and args.include_yh24lg) else 6
             if pdfs[f'04_clusters_K{k}/K{k}_report.pdf']!=expected:raise RuntimeError('Incorrect cluster report page count')
         if pdfs['07_hypothesis_followup/hypothesis_followup_all_clusters.pdf']!=8:raise RuntimeError('Incomplete followup report')
         if pdfs['04_clusters_K3/sequence_performance/ward_sequence_overview.pdf']!=3:raise RuntimeError('Incomplete sequence overview')
         if pdfs['04_clusters_K3/sequence_performance/ward_sequence_by_cluster.pdf']!=9:raise RuntimeError('Incomplete sequence details')
+        if args.include_yh24lg:
+            for k in protocol['k_selection']['reported_K']:
+                folder=f'04_clusters_K{k}/sequence_performance'
+                expected_pdfs={'ward_sequence_overview.pdf':k,'ward_sequence_context_overview.pdf':3,
+                               'ward_sequence_by_cluster.pdf':3*k}
+                expected_pdfs.update({f'ward_cluster_{c}_sequence_performance.pdf':3 for c in range(1,k+1)})
+                for name,pages in expected_pdfs.items():
+                    if pdfs.get(f'{folder}/{name}')!=pages:
+                        raise RuntimeError(f'Incomplete sequence report: {folder}/{name}')
         output_hashes={str(p.relative_to(stage)):data.sha(p) for p in sorted(stage.rglob('*')) if p.is_file()}
         json_write(stage/'completion.json',dict(complete=True,selected_K=protocol['k_selection']['selected_K'],
-                                             n_sessions=protocol['n_sessions'],pdf_pages=pdfs,sha256=output_hashes))
+                                             n_sessions=protocol['n_sessions'],sessions_per_subject=protocol['sessions_per_subject'],
+                                             pdf_pages=pdfs,sha256=output_hashes))
         backup=None
         if out.exists():
+            protocol_path=out/'02_cluster_labels/protocol.json'
+            if not had_output or not args.replace or not protocol_path.is_file() or json.loads(protocol_path.read_text()).get('name')!=run_name:
+                raise FileExistsError(f'Destination appeared or changed during analysis: {out}')
             backup=out.with_name(out.name+'.previous_'+datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ'));out.rename(backup)
         try:stage.rename(out)
         except BaseException:

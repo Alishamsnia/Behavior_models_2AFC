@@ -156,9 +156,11 @@ def adjusted_start(is_rare, block, formal):
     return start
 
 
-def collect_events(df: pd.DataFrame):
+def collect_events(df: pd.DataFrame, make_row=None):
     """Returns (transition rows, rare rows). One row per (event, relative position) with the
-    trial's own category, observed correctness and each trace's probability of being correct."""
+    trial's own category, observed correctness and each trace's probability of being correct.
+    make_row replaces _row for callers that need different per-row fields."""
+    make_row = make_row or _row
     trans, rare = [], []
     ev_id = 0
     for (subject, session), s in df.groupby(["subject", "session_id"], sort=False):
@@ -189,7 +191,7 @@ def collect_events(df: pd.DataFrame):
                 i = align + rel
                 if i < pb_start or i > cb_end or early_rare[i]:
                     continue
-                trans.append(_row(sl.loc[i], subject, ev_id, kind, rel, float(is_rare[i])))
+                trans.append(make_row(sl.loc[i], subject, ev_id, kind, rel, float(is_rare[i])))
         # rare-trial anchored windows (inside the anchor's own block)
         run_id = block_run.to_numpy()
         for a in np.flatnonzero(is_rare):
@@ -198,7 +200,7 @@ def collect_events(df: pd.DataFrame):
                 i = a + rel
                 if i < 0 or i >= len(sl) or run_id[i] != run_id[a]:
                     continue
-                rare.append(_row(sl.loc[i], subject, ev_id, "rare_long" if sl.category_long[a] == 1 else "rare_short", rel))
+                rare.append(make_row(sl.loc[i], subject, ev_id, "rare_long" if sl.category_long[a] == 1 else "rare_short", rel))
     return pd.DataFrame(trans), pd.DataFrame(rare)
 
 

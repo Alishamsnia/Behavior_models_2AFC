@@ -1,0 +1,7 @@
+{
+  "extends": "m2_dynamic_previous_action_bias_v1.json",
+  "source_m2_dynamic_block_length_registry": {
+    "file": "config/m2_dynamic_block_length_v1_mc16.json",
+    "sha256": "358b229039a1df4a7343ea967f1dc1bbdd6c58575e09029ce9a3f2214b1a4dde"
+  }
+}

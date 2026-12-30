@@ -1,0 +1,7 @@
+{
+  "extends": "m1_stimulus_kernel_v1.json",
+  "source_m0_registry": {
+    "file": "config/m0_sensory_v1_mc08.json",
+    "sha256": "7cdd9b3289ad90ccfbccc142b19f7b0c78d32766c3db2900055b6529ab23f7c6"
+  }
+}

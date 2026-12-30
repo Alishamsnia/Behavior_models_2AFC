@@ -12,7 +12,7 @@ from .core import FEATURES, LABELS, FORMULAS, MODELS, KEYS
 from . import behavior as bh
 
 COLORS = ['#4477AA','#EE6677','#228833','#AA3377','#CCBB44','#66CCEE','#EE7733','#777777']
-MOUSE_MARKERS = {'MC06':'o','MC07':'s','MC08':'^'}
+MOUSE_MARKERS = {'MC06':'o','MC07':'s','MC08':'^','YH24LG':'D'}
 plt.rcParams.update({'pdf.fonttype':42,'ps.fonttype':42,'svg.fonttype':'none',
                      'font.family':'DejaVu Sans','font.size':10,'axes.spines.top':False,'axes.spines.right':False})
 
@@ -101,15 +101,18 @@ def normalization_figure(raw,gains,geom):
     return fig
 
 
-def fingerprint(raw,gains,geom,ll,observed,k):
+def fingerprint(raw,gains,geom,ll,observed,k,*,sensory_order=False):
     active=ll.cluster_label.gt(0).to_numpy(); lab=ll.cluster_label.to_numpy()
     directions=pd.DataFrame(geom.z,columns=FEATURES).assign(subject=raw.subject,cluster_label=lab).loc[active]
     obs=observed.merge(ll[KEYS+['cluster_label']],on=KEYS,validate='one_to_one');obs=obs[obs.cluster_label.gt(0)]
     columns=['balanced_accuracy','choose_long','common_accuracy','rare_accuracy']
     a=means_equal_mouse(directions,list(FEATURES)).reindex(range(1,k+1))
     b=means_equal_mouse(obs,columns).reindex(range(1,k+1))
-    fig,axes=shell(f'K={k}: cluster fingerprints',2,3,size=(18,11),
-                   note='Cells average session values within each mouse, then average available mice equally. Centroids are not renormalized.')
+    note='Cells average session values within each mouse, then average available mice equally. Centroids are not renormalized.'
+    if sensory_order:
+        note=('Display order: descending mean signed sensory gain across sessions. '
+              'Fingerprint averages weight mice equally; support cells show session counts.')
+    fig,axes=shell(f'K={k}: cluster fingerprints',2,3,size=(18,11),note=note)
     matrix(axes[0,0],a,LABELS,[f'C{c}' for c in a.index],'Normalized gain directions',0,1)
     matrix(axes[0,1],b,['Balanced accuracy','P(long)','Common accuracy','Rare accuracy'],[f'C{c}' for c in b.index],'Observed behavior (descriptive)',0,1)
     counts=pd.crosstab(ll.cluster_label,ll.subject).reindex(range(1,k+1),fill_value=0)
@@ -134,7 +137,7 @@ def fingerprint(raw,gains,geom,ll,observed,k):
     return fig,a.reset_index().assign(K=k),all_observed.reset_index().assign(K=k)
 
 
-def methods(k):
+def methods(k, *, sensory_order=False):
     fig=plt.figure(figsize=(16,11));fig.suptitle(f'K={k}: four coordinates, zero anchoring and Ward',x=.055,y=.965,ha='left',fontsize=19,weight='bold')
     sections=[
         ('1  Model comparisons and held-out loss',
@@ -157,7 +160,8 @@ def methods(k):
          'Euclidean Ward on z directly. No RBF affinity, spectral embedding or cosine-distance input.\n'
          'Merge cost = n_A*n_B/(n_A+n_B) * squared Euclidean distance between cluster centroids.\n'
          'K=2..8 inspected; descriptive selected K maximizes silhouette. K=2,3,4 reports always retained when feasible.\n'
-         'Cluster numbers: decreasing size, first session breaks ties; no historical label alignment.\n'
+         + ('Display labels: C1 has the highest session mean signed sensory gain. See the cluster order table.\n'
+            if sensory_order else 'Cluster numbers: decreasing size, first session breaks ties; no historical label alignment.\n') +
          'Negative held-out gains are retained in raw exports; clipping defines retained positive gain, not true strategy absence.')]
     ys=[.88,.65,.415,.20]
     for (title,body),y in zip(sections,ys):
@@ -173,6 +177,7 @@ def gain_details(raw,gains,ll,k):
     for j,ax in enumerate(axes[0]):
         for c in range(1,k+1):
             for mouse,marker in MOUSE_MARKERS.items():
+                if mouse not in raw.subject.values:continue
                 ix=np.flatnonzero(ll.cluster_label.eq(c)&raw.subject.eq(mouse))
                 ax.scatter(c+rng.uniform(-.15,.15,len(ix)),gains[ix,j],marker=marker,color=COLORS[c-1],s=25,alpha=.8,
                            label=mouse if c==1 else None)
@@ -196,8 +201,10 @@ def session_heatmap(raw,gains,geom,ll,tree,k):
     fig.colorbar(im,ax=axes[0,0],shrink=.4)
     im=matrix(axes[0,1],geom.z[order],LABELS,[],'Actual clustering coordinates',0,1)
     fig.colorbar(im,ax=axes[0,1],shrink=.4)
-    annotation=np.column_stack([ll.cluster_label.iloc[order],raw.subject.iloc[order].map({'MC06':1,'MC07':2,'MC08':3}),raw.test_rank.iloc[order]])
-    matrix(axes[0,2],annotation,['Cluster','Mouse code','Session rank'],[],'Mouse: 1=MC06, 2=MC07, 3=MC08',fmt='.0f',annotate=True)
+    mouse_codes={mouse:i for i,mouse in enumerate(sorted(raw.subject.unique()),1)}
+    annotation=np.column_stack([ll.cluster_label.iloc[order],raw.subject.iloc[order].map(mouse_codes),raw.test_rank.iloc[order]])
+    key='Mouse: '+', '.join(f'{i}={mouse}' for mouse,i in mouse_codes.items())
+    matrix(axes[0,2],annotation,['Cluster','Mouse code','Session rank'],[],key,fmt='.0f',annotate=True)
     for ax in axes[0]:
         ax.set_yticks(range(len(order)),[f'{raw.subject.iloc[i]} / {raw.test_rank.iloc[i]}' for i in order],fontsize=6)
         lab=ll.cluster_label.iloc[order].to_numpy()

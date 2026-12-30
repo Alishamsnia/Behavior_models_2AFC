@@ -1,0 +1,21 @@
+{
+  "extends": "m2_hmm_static_v1.json",
+  "split": {
+    "version": "chronological_70_15_15_yh24lg_v1",
+    "assignment_file": "config/splits/chronological_70_15_15_yh24lg_v1.csv"
+  },
+  "task_moments": {
+    "mu_short_s": 0.5025431810956872,
+    "mu_long_s": 1.9989273134806274,
+    "var_short_s2": 0.04464543431744237,
+    "var_long_s2": 0.044857158661594634,
+    "n_short": 9437,
+    "n_long": 9369,
+    "min_short_s": 0.2,
+    "max_short_s": 0.8,
+    "min_long_s": 1.7,
+    "max_long_s": 2.3,
+    "variance_ddof": 0,
+    "source": "All presented category/duration pairs from the 48 user-selected YH24LG sessions"
+  }
+}

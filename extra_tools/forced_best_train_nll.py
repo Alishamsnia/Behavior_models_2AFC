@@ -32,7 +32,11 @@ Install usage:
       --original-sliding-dir "$PWD/results_sliding_window" \
       --staging-dir "$PWD/extra_tools_output/forced_best_staging"
 
+For MC16/MC17, pass --data-adapter mc16_mc17 before `--` so staging uses
+the same session parsing and trial preparation as their original fits.
+
 Runners: known_switch, m1_dynamic, m2_dynamic, action_bias, wsls, m0, extended_wsls, m1_stimulus,
+ m1_action, pure_dynamic,
 pure_action, extended_action, previous_action_bias, previous_wsls_bias, action_kernel_bias.
 """
 
@@ -62,6 +66,8 @@ RUNNERS = {
     "m0": "run_m0_sliding_window",
     "extended_wsls": "run_extended_wsls_sliding_window",
     "m1_stimulus": "run_m1_stimulus_kernel_sliding_window",
+    "m1_action": "run_m1_action_kernel_sliding_window",
+    "pure_dynamic": "run_pure_dynamic_block_length_sliding_window",
     "pure_action": "run_pure_action_sliding_window",
     "extended_action": "run_extended_action_sliding_window",
     "previous_action_bias": "run_m1_previous_action_bias_sliding_window",
@@ -113,12 +119,19 @@ def _stage(args: argparse.Namespace, runner_args: list[str]) -> int:
         raise SystemExit("Do not pass --sliding-output-dir/--single-output-dir; the tool sets them")
     if "--sliding-only" not in runner_args:
         raise SystemExit("Pass --sliding-only after `--`")
+    if "--resume" not in runner_args:
+        raise SystemExit("Pass --resume after `--` to reuse the saved fits")
     original_base = args.original_sliding_dir.resolve()
     staging_base = args.staging_dir.resolve()
     if staging_base == original_base or original_base in staging_base.parents:
         raise SystemExit("--staging-dir must be outside the real results directory")
     targets = set(args.windows)
 
+    if args.data_adapter == "mc16_mc17":
+        # Staging runs _fit_window sequentially in this process. Import the
+        # original adapter before loading the runner or preparing any data.
+        sys.path.insert(0, str(REPOSITORY_ROOT / "extra_tools"))
+        importlib.import_module("run_mc16_mc17")
     runner = importlib.import_module(RUNNERS[args.runner])
     # Hard guarantee against retraining: any attempt to fit raises.
     def _no_training(*_a, **_k):
@@ -293,6 +306,8 @@ def main() -> int:
         argv, runner_args = argv[:split], argv[split + 1:]
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument("--runner", choices=sorted(RUNNERS))
+    parser.add_argument("--data-adapter", choices=("mc16_mc17",),
+                        help="Use the original MC16/MC17 data adapter during sequential staging")
     parser.add_argument("--windows", type=int, nargs="+")
     parser.add_argument("--original-sliding-dir", type=Path, required=True)
     parser.add_argument("--staging-dir", type=Path, required=True)

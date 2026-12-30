@@ -1,0 +1,28 @@
+{
+  "split_version": "chronological_70_15_15_mc08_complete_20261222_v1",
+  "policy": "chronological_per_mouse_largest_remainder",
+  "proportions": {
+    "train": 0.7,
+    "validation": 0.15,
+    "test": 0.15
+  },
+  "tie_priority": [
+    "test",
+    "validation",
+    "train"
+  ],
+  "assignment_file": "chronological_70_15_15_mc08_complete_20261222_v1.csv",
+  "assignment_sha256": "5c8ee81f1a786b8709edb436c396e29a11ea8efa6b32cb799aeaa1d3da91df37",
+  "source": "All 141 sessions of mc08_complete_sessions_20261222.json",
+  "source_session_manifest": "../subjects/mc08_complete_sessions_20261222.json",
+  "excluded_before_split": [],
+  "counts_by_mouse": {
+    "MC08": {
+      "total": 141,
+      "train": 99,
+      "validation": 21,
+      "test": 21
+    }
+  },
+  "locked_test_evaluated": false
+}

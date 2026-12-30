@@ -194,7 +194,7 @@ def choice_page(tagged, transitions, rare_events):
     partial = [f'C{c}: '+', '.join(sorted(set(group.subject))) for c, group in labels.groupby('cluster_label') if set(group.subject) != mice]
     if partial:
         fig.text(.5, .945, 'Mouse support: ' + '; '.join(partial) + '. Group means reflect the available mice.', ha='center', fontsize=10, color='#a32626')
-    fig.text(.06, .025, 'Observed held-out test-session choices, pooled across MC06/MC07/MC08. Error bars/bands: trial/event SEM. '
+    fig.text(.06, .025, 'Observed held-out test-session choices, pooled across mice in the analysis. Error bars/bands: trial/event SEM. '
              'Open transition markers copy the previous eligible matching-category trial. Exploratory partitions; cluster numbers are local to K.', fontsize=9, color='.3')
     return fig, pd.concat(records, ignore_index=True)
 
